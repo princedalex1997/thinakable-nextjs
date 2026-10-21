@@ -13,7 +13,7 @@ import {
   ArrowRight,
   Sparkles
 } from 'lucide-react';
-import { COMPANY_INFO } from '@/data/siteData';
+import { COMPANY_INFO } from '../data/siteData';
 
 interface AboutSectionProps {
   onContactClick: () => void;
@@ -62,7 +62,7 @@ export const AboutSection: React.FC<AboutSectionProps> = ({ onContactClick, onEx
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mb-16">
           
           {/* Vision */}
-          <div className="p-8 rounded-3xl bg-linear-to-b from-white to-slate-50 dark:from-slate-900 dark:to-slate-950 border border-slate-200 dark:border-slate-800 space-y-4 shadow-sm">
+          <div className="p-8 rounded-3xl bg-gradient-to-b from-white to-slate-50 dark:from-slate-900 dark:to-slate-950 border border-slate-200 dark:border-slate-800 space-y-4 shadow-sm">
             <div className="w-12 h-12 rounded-xl bg-blue-50 dark:bg-blue-500/10 border border-blue-200 dark:border-blue-500/20 flex items-center justify-center">
               <Compass className="w-6 h-6 text-blue-600 dark:text-blue-400" />
             </div>
@@ -117,7 +117,7 @@ export const AboutSection: React.FC<AboutSectionProps> = ({ onContactClick, onEx
         <div className="rounded-3xl bg-white dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 p-8 sm:p-12 mb-16 shadow-2xl shadow-slate-200/50 dark:shadow-2xl">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
             <div className="lg:col-span-4 flex flex-col items-center sm:items-start text-center sm:text-left space-y-3">
-              <div className="w-24 h-24 rounded-2xl bg-linear-to-tr from-blue-600 to-indigo-600 flex items-center justify-center text-white text-3xl font-extrabold shadow-lg shadow-blue-500/20">
+              <div className="w-24 h-24 rounded-2xl bg-gradient-to-tr from-blue-600 to-indigo-600 flex items-center justify-center text-white text-3xl font-extrabold shadow-lg shadow-blue-500/20">
                 PK
               </div>
               <div>
