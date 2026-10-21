@@ -10,6 +10,7 @@ export interface ServiceItem {
   solutions: string[];
   ctaText: string;
   badge?: string;
+  image?:string
 }
 
 export interface ProductItem {

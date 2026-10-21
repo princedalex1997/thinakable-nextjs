@@ -95,7 +95,7 @@ export const WhyChooseUsAndProcess: React.FC<WhyChooseUsAndProcessProps> = ({ on
       </section>
 
       {/* Our 7-Step Process: From Idea to Implementation */}
-      <section id="process-section" className="py-24 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 transition-colors">
+      {/* <section id="process-section" className="py-24 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 transition-colors">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           
           <div className="max-w-3xl mx-auto text-center space-y-4 mb-16">
@@ -110,7 +110,7 @@ export const WhyChooseUsAndProcess: React.FC<WhyChooseUsAndProcessProps> = ({ on
             </p>
           </div>
 
-          {/* Process Steps Navigator */}
+          
           <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2 mb-8">
             {PROCESS_STEPS.map((step, idx) => (
               <button
@@ -132,7 +132,7 @@ export const WhyChooseUsAndProcess: React.FC<WhyChooseUsAndProcessProps> = ({ on
             ))}
           </div>
 
-          {/* Active Step Feature Box */}
+        
           <div className="rounded-3xl bg-white dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800 p-8 sm:p-10 shadow-2xl shadow-slate-200/50 dark:shadow-2xl relative overflow-hidden">
             <div className="grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
               <div className="md:col-span-8 space-y-4">
@@ -176,7 +176,7 @@ export const WhyChooseUsAndProcess: React.FC<WhyChooseUsAndProcessProps> = ({ on
           </div>
 
         </div>
-      </section>
+      </section> */}
     </div>
   );
 };

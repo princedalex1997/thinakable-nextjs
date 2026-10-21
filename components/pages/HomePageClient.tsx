@@ -66,30 +66,30 @@ export function HomePageClient() {
         onRegisterInterest={(title) => handleOpenQuote(`Pilot Interest: ${title}`)}
       />
 
-      <IndustriesSection
+      {/* <IndustriesSection
         onConsultIndustry={(name) => handleOpenQuote(`Industry Consultation: ${name}`)}
         onExploreEducation={() => {
           const el = document.getElementById('education-printing-section');
           if (el) el.scrollIntoView({ behavior: 'smooth' });
         }}
-      />
+      /> */}
 
-      <EducationAndPrintingSection
+      {/* <EducationAndPrintingSection
         onDiscussEducation={() => handleOpenQuote('Education Technology / ERP')}
         onRequestPrintingQuote={() => handleOpenQuote('Institutional Printing Solutions')}
-      />
+      /> */}
 
       <WhyChooseUsAndProcess onStartProject={handleStartProject} />
 
-      <PortfolioSection onStartProject={handleStartProject} />
+      {/* <PortfolioSection onStartProject={handleStartProject} /> */}
 
       <InsightsSection
         onRequestQuote={() => handleOpenQuote('General Technology Consultation')}
       />
 
-      <FaqSection
+      {/* <FaqSection
         onContactClick={() => router.push('/contact')}
-      />
+      /> */}
 
       <ContactAndQuoteSection
         initialService="Custom Software"
