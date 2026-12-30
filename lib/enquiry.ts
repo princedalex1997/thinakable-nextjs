@@ -99,16 +99,16 @@ export function validateEnquiry(data: EnquiryFormData): EnquiryErrors {
   const errors: EnquiryErrors = {};
 
   if (data.fullName.trim().length < 2) {
-    errors.fullName = 'Please enter your full name.';
+    errors.fullName = 'Please Enter your full name.';
   }
 
   const phone = data.phone.replace(/[^\d+]/g, '');
   if (phone.length < 10 || phone.length > 15) {
-    errors.phone = 'Please enter a valid phone number (10–15 digits).';
+    errors.phone = 'Please Enter a valid phone number (10–15 digits).';
   }
 
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(data.email.trim())) {
-    errors.email = 'Please enter a valid email address.';
+    errors.email = 'Please Enter a valid email address.';
   }
 
   if (!(REQUIREMENT_OPTIONS as readonly string[]).includes(data.requirementType)) {

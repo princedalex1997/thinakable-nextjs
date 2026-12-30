@@ -367,9 +367,9 @@ export function ContactAndQuoteSection({
                     {errors.fullName && (
                       <p
                         id={errorId('fullName')}
-                        className="field-error-enter mt-2 text-xs font-medium text-foreground"
+                        className="field-error-enter mt-2 text-red-900 text-xs font-bold "
                       >
-                        Error: {errors.fullName}
+                         {errors.fullName}
                       </p>
                     )}
                   </div>
@@ -414,9 +414,9 @@ export function ContactAndQuoteSection({
                     {errors.phone && (
                       <p
                         id={errorId('phone')}
-                        className="field-error-enter mt-2 text-xs font-medium text-foreground"
+                        className="field-error-enter mt-2 text-xs font-bold text-red-900"
                         >
-                        Error: {errors.phone}
+                       {errors.phone}
                       </p>
                     )}
                   </div>
@@ -442,9 +442,9 @@ export function ContactAndQuoteSection({
                     {errors.email && (
                       <p
                         id={errorId('email')}
-                        className="field-error-enter mt-2 text-xs font-medium text-foreground"
+                        className="field-error-enter mt-2 text-xs font-bold text-red-900"
                         >
-                        Error: {errors.email}
+                        {errors.email}
                       </p>
                     )}
                   </div>
@@ -474,9 +474,9 @@ export function ContactAndQuoteSection({
                   {errors.requirementType && (
                     <p
                       id={errorId('requirementType')}
-                      className="field-error-enter mt-2 text-xs font-medium text-foreground"
+                      className="field-error-enter mt-2 text-xs font-bold text-red-900"
                     >
-                      Error: {errors.requirementType}
+                       {errors.requirementType}
                     </p>
                   )}
                 </div>
@@ -501,9 +501,9 @@ export function ContactAndQuoteSection({
                   {errors.description && (
                     <p
                       id={errorId('description')}
-                      className="field-error-enter mt-2 text-xs font-medium text-foreground"
+                      className="field-error-enter mt-2 text-xs font-bold text-red-900"
                     >
-                      Error: {errors.description}
+                      {errors.description}
                     </p>
                   )}
                 </div>
@@ -568,9 +568,9 @@ export function ContactAndQuoteSection({
                   {errors.referenceUrl && (
                     <p
                       id={errorId('referenceUrl')}
-                      className="field-error-enter mt-2 text-xs font-medium text-foreground"
+                      className="field-error-enter mt-2 text-xs font-bold text-red-900 "
                     >
-                      Error: {errors.referenceUrl}
+                      {errors.referenceUrl}
                     </p>
                   )}
                 </div>
