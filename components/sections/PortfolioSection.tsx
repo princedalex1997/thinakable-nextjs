@@ -29,10 +29,7 @@ interface PortfolioItem {
 const INDUSTRIES = [
   'All',
   'Education',
-  'Startups',
-  'SMEs',
   'Logistics',
-  'Retail',
   'Financial',
 ];
 

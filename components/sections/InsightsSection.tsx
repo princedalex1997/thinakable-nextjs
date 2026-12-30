@@ -142,12 +142,12 @@ export function InsightsSection({
                   </p>
                 </div>
 
-                <div>
+                {/* <div>
                   <p className="text-xs text-muted">Read Full Article</p>
                   <a href="#" className="btn-primary text-xs">
                     View Article
                   </a>
-                </div>
+                </div> */}
               </div>
             </div>
           )}
