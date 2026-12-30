@@ -120,8 +120,8 @@ export function ContactAndQuoteSection({
   const fieldClass = 'input-field';
 
   return (
-    <section id="contact-section" className="py-20 md:py-24">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <section id="contact-section" className="section">
+      <div className="shell">
         <SectionHeader
           eyebrow={isQuoteMode ? 'Request a Quote' : 'Direct Proprietor Access'}
           title={
@@ -130,23 +130,23 @@ export function ContactAndQuoteSection({
           description={description}
           headingLevel={headingLevel}
           priority={headingLevel === 'h1'}
-          className="mb-14"
+          className="mb-12 md:mb-16"
         />
 
-        <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12 lg:gap-10">
-          <div className="space-y-5 lg:col-span-5">
-            <Reveal className="card card-hover space-y-6 p-6 sm:p-8">
+        <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12 lg:gap-12">
+          <div className="space-y-6 lg:col-span-5">
+            <Reveal className="card card-elevated space-y-6 p-6 sm:p-8">
               <div>
                 <span className="eyebrow">Master Company Reference</span>
-                <h3 className="mt-3 text-2xl font-bold text-foreground">{COMPANY_INFO.name}</h3>
-                <p className="mt-1 text-xs font-medium text-muted">
+                <h3 className="mt-4 text-2xl font-bold text-foreground">{COMPANY_INFO.name}</h3>
+                <p className="mt-2 text-xs font-medium text-muted">
                   {COMPANY_INFO.businessType} • Bangalore
                 </p>
               </div>
 
-              <dl className="space-y-4 border-t border-border pt-5">
+              <dl className="space-y-6 border-t border-border pt-6">
                 <div className="flex items-start gap-3">
-                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-border bg-surface-muted text-xs font-bold text-foreground">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl border border-border bg-surface-muted text-xs font-bold text-foreground">
                     PK
                   </span>
                   <div>
@@ -158,7 +158,7 @@ export function ContactAndQuoteSection({
                 </div>
 
                 <div className="flex items-start gap-3">
-                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-border bg-surface-muted">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl border border-border bg-surface-muted">
                     <Phone className="h-4 w-4 text-foreground" aria-hidden="true" />
                   </span>
                   <div>
@@ -175,7 +175,7 @@ export function ContactAndQuoteSection({
                 </div>
 
                 <div className="flex items-start gap-3">
-                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-border bg-surface-muted">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl border border-border bg-surface-muted">
                     <Mail className="h-4 w-4 text-foreground" aria-hidden="true" />
                   </span>
                   <div className="min-w-0">
@@ -192,7 +192,7 @@ export function ContactAndQuoteSection({
                 </div>
 
                 <div className="flex items-start gap-3">
-                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-border bg-surface-muted">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl border border-border bg-surface-muted">
                     <MapPin className="h-4 w-4 text-foreground" aria-hidden="true" />
                   </span>
                   <div>
@@ -204,7 +204,7 @@ export function ContactAndQuoteSection({
                 </div>
               </dl>
 
-              <div className="border-t border-border pt-5">
+              <div className="border-t border-border pt-6">
                 <a
                   href={`https://wa.me/${COMPANY_INFO.phoneClean.replace('+', '')}?text=${encodeURIComponent('Hello Thinkable Innovations, I would like to discuss a requirement.')}`}
                   target="_blank"
@@ -220,10 +220,10 @@ export function ContactAndQuoteSection({
             <Reveal
               variant="fadeInUp"
               delay={120}
-              className="card space-y-1.5 p-5 text-xs text-muted"
+              className="card card-accent space-y-2 p-6 text-xs"
             >
-              <p className="font-semibold text-foreground">Fast Turnaround Promise</p>
-              <p>
+              <p className="font-semibold on-accent">Fast Turnaround Promise</p>
+              <p className="leading-relaxed on-accent-muted">
                 We review every proposal directly within 24 hours with transparent scoping and clear
                 initial architectural feedback.
               </p>
@@ -233,11 +233,11 @@ export function ContactAndQuoteSection({
           <Reveal
             variant="fadeInUp"
             delay={160}
-            className="card p-6 sm:p-8 lg:col-span-7"
+            className="card card-elevated p-6 sm:p-8 lg:col-span-7 lg:p-10"
           >
             {prepared ? (
               <div className="feedback-enter space-y-6">
-                <div className="flex items-start gap-3 border-b border-border pb-5">
+                <div className="flex items-start gap-4 border-b border-border pb-6">
                   <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-border bg-surface-muted">
                     <CheckCircle2 className="h-5 w-5 text-foreground" aria-hidden="true" />
                   </span>
@@ -253,7 +253,7 @@ export function ContactAndQuoteSection({
                   </div>
                 </div>
 
-                <dl className="grid grid-cols-1 gap-3 rounded-xl border border-border bg-surface-muted p-4 text-sm sm:grid-cols-2">
+                <dl className="grid grid-cols-1 gap-4 rounded-2xl border border-border bg-surface-muted p-6 text-sm sm:grid-cols-2">
                   <div>
                     <dt className="text-xs text-muted">Name</dt>
                     <dd className="font-medium text-foreground">{formData.fullName}</dd>
@@ -308,7 +308,7 @@ export function ContactAndQuoteSection({
                 </div>
               </div>
             ) : (
-              <form ref={formRef} onSubmit={handleSubmit} noValidate className="feedback-enter space-y-5">
+              <form ref={formRef} onSubmit={handleSubmit} noValidate className="feedback-enter space-y-6">
                 <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-4">
                   <h3 className="text-lg font-bold text-foreground">
                     Tell Us About Your Requirement
@@ -336,7 +336,7 @@ export function ContactAndQuoteSection({
                 )}
 
                 {formData.serviceContext && (
-                  <p className="rounded-xl border border-border bg-surface-muted p-3 text-xs text-muted">
+                  <p className="rounded-2xl border border-border bg-surface-muted p-4 text-xs text-muted">
                     Selected service context:{' '}
                     <span className="font-semibold text-foreground">
                       {formData.serviceContext}
@@ -367,7 +367,7 @@ export function ContactAndQuoteSection({
                     {errors.fullName && (
                       <p
                         id={errorId('fullName')}
-                        className="field-error-enter mt-1.5 text-xs font-medium text-foreground"
+                        className="field-error-enter mt-2 text-xs font-medium text-foreground"
                       >
                         Error: {errors.fullName}
                       </p>
@@ -414,7 +414,7 @@ export function ContactAndQuoteSection({
                     {errors.phone && (
                       <p
                         id={errorId('phone')}
-                        className="field-error-enter mt-1.5 text-xs font-medium text-foreground"
+                        className="field-error-enter mt-2 text-xs font-medium text-foreground"
                         >
                         Error: {errors.phone}
                       </p>
@@ -442,7 +442,7 @@ export function ContactAndQuoteSection({
                     {errors.email && (
                       <p
                         id={errorId('email')}
-                        className="field-error-enter mt-1.5 text-xs font-medium text-foreground"
+                        className="field-error-enter mt-2 text-xs font-medium text-foreground"
                         >
                         Error: {errors.email}
                       </p>
@@ -474,7 +474,7 @@ export function ContactAndQuoteSection({
                   {errors.requirementType && (
                     <p
                       id={errorId('requirementType')}
-                      className="field-error-enter mt-1.5 text-xs font-medium text-foreground"
+                      className="field-error-enter mt-2 text-xs font-medium text-foreground"
                     >
                       Error: {errors.requirementType}
                     </p>
@@ -501,7 +501,7 @@ export function ContactAndQuoteSection({
                   {errors.description && (
                     <p
                       id={errorId('description')}
-                      className="field-error-enter mt-1.5 text-xs font-medium text-foreground"
+                      className="field-error-enter mt-2 text-xs font-medium text-foreground"
                     >
                       Error: {errors.description}
                     </p>
@@ -568,14 +568,14 @@ export function ContactAndQuoteSection({
                   {errors.referenceUrl && (
                     <p
                       id={errorId('referenceUrl')}
-                      className="field-error-enter mt-1.5 text-xs font-medium text-foreground"
+                      className="field-error-enter mt-2 text-xs font-medium text-foreground"
                     >
                       Error: {errors.referenceUrl}
                     </p>
                   )}
                 </div>
 
-                <div className="border-t border-border pt-5">
+                <div className="border-t border-border pt-6">
                   <button type="submit" className="btn-primary w-full text-sm">
                     <Send className="h-4 w-4" aria-hidden="true" />
                     <span>Prepare Enquiry</span>

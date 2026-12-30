@@ -97,7 +97,7 @@ export function Modal({
 
   return (
     <div
-      className="modal-overlay fixed inset-0 z-[60] flex items-center justify-center bg-overlay p-4"
+      className="modal-overlay fixed inset-0 z-[60] flex items-center justify-center bg-overlay p-4 backdrop-blur-sm"
       data-state={isOpen ? 'open' : 'closed'}
       aria-hidden={isOpen ? undefined : true}
       onMouseDown={(event) => {
@@ -110,14 +110,14 @@ export function Modal({
         aria-modal="true"
         aria-labelledby={labelledBy}
         tabIndex={-1}
-        className={`modal-panel relative max-h-[88vh] w-full max-w-2xl overflow-y-auto rounded-card border border-border bg-surface p-6 text-surface-foreground shadow-lift sm:p-8 ${className}`}
+        className={`modal-panel glass relative max-h-[88vh] w-full max-w-2xl overflow-y-auto rounded-card border p-6 text-surface-foreground shadow-float sm:p-8 ${className}`}
       >
         <button
           ref={closeButtonRef}
           type="button"
           onClick={onClose}
           aria-label="Close dialog"
-          className="absolute right-5 top-5 inline-flex h-9 w-9 items-center justify-center rounded-full border border-border bg-background text-foreground transition-[background-color,transform] duration-200 hover:bg-surface-hover active:scale-95"
+          className="absolute right-6 top-6 inline-flex h-10 w-10 items-center justify-center rounded-full border border-border bg-background text-foreground transition-[background-color,transform] duration-200 hover:bg-surface-hover active:scale-95"
         >
           <X className="h-4 w-4" aria-hidden="true" />
         </button>

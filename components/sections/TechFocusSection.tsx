@@ -107,20 +107,20 @@ export function TechFocusSection() {
   return (
     <section
       id="tech-focus-section"
-      className="border-y border-border bg-surface-muted py-20 md:py-24"
+      className="section section-muted border-y border-border"
     >
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div className="shell">
         <SectionHeader
           eyebrow="Our Technology Focus"
           title="Technology That Solves Real Problems"
           description="We master modern frameworks to deliver reliable, scalable software that delivers immediate operational results."
-          className="mb-12"
+          className="mb-12 md:mb-16"
         />
 
         <Reveal
           variant="fadeInUp"
           delay={80}
-          className="mx-auto mb-8 grid max-w-4xl grid-cols-2 gap-2 sm:grid-cols-5"
+          className="mb-8 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5"
           role="tablist"
           aria-label="Technology focus areas"
           onKeyDown={handleKeyDown}
@@ -140,13 +140,16 @@ export function TechFocusSection() {
                 aria-controls="tech-focus-panel"
                 tabIndex={selected ? 0 : -1}
                 onClick={() => setActiveIndex(index)}
-                className={`flex items-center gap-2 rounded-xl border p-3 text-left text-xs font-bold transition-[background-color,border-color,color,transform] duration-200 active:scale-[0.98] ${
+                className={`flex items-center gap-2 rounded-2xl border p-4 text-left text-xs font-bold transition-[background-color,border-color,color,transform,box-shadow] duration-200 active:scale-[0.98] ${
                   selected
-                    ? 'border-border-strong bg-surface text-foreground'
-                    : 'border-border bg-surface/60 text-muted hover:bg-surface hover:text-foreground'
+                    ? 'border-primary bg-primary text-primary-foreground shadow-lift'
+                    : 'border-border bg-surface/70 text-muted hover:bg-surface hover:text-foreground'
                 }`}
               >
-                <AppIcon name={area.icon} className="h-4 w-4 shrink-0 text-foreground" />
+                <AppIcon
+                  name={area.icon}
+                  className={`h-4 w-4 shrink-0 ${selected ? 'text-primary-foreground' : 'text-foreground'}`}
+                />
                 <span className="truncate">{area.short}</span>
               </button>
             );
@@ -159,52 +162,61 @@ export function TechFocusSection() {
           id="tech-focus-panel"
           role="tabpanel"
           aria-labelledby={`tech-tab-${activeIndex}`}
-          className="card mx-auto max-w-4xl p-6 sm:p-8"
+          className="card card-elevated p-6 sm:p-8 lg:p-10"
         >
           <div key={activeIndex} className="tab-panel-enter">
-            <div className="flex flex-col justify-between gap-6 border-b border-border pb-6 md:flex-row md:items-center">
-              <div>
-                <div className="mb-1 flex items-center gap-2.5">
-                  <span className="flex h-9 w-9 items-center justify-center rounded-lg border border-border bg-surface-muted">
-                    <AppIcon name={activeArea.icon} className="h-4 w-4 text-foreground" />
+            <div className="flex flex-col justify-between gap-6 border-b border-border pb-8 md:flex-row md:items-center">
+              <div className="space-y-2">
+                <div className="flex items-center gap-3">
+                  <span className="flex h-12 w-12 items-center justify-center rounded-2xl border border-border bg-surface-muted">
+                    <AppIcon name={activeArea.icon} className="h-5 w-5 text-foreground" />
                   </span>
-                  <h3 className="text-xl font-bold text-foreground">{activeArea.title}</h3>
+                  <h3 className="text-2xl font-bold text-foreground">{activeArea.title}</h3>
                 </div>
-                <p className="text-xs font-medium text-muted">{activeArea.tagline}</p>
+                <p className="text-sm font-medium text-muted">{activeArea.tagline}</p>
               </div>
 
               <Link
                 href={`/quote?service=${encodeURIComponent(activeArea.title)}`}
-                className="btn-primary group shrink-0 text-xs"
+                className="btn-primary group shrink-0 text-sm"
               >
                 <span>Get {activeArea.short} Quote</span>
                 <ArrowRight
-                  className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5"
+                  className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5"
                   aria-hidden="true"
                 />
               </Link>
             </div>
 
-            <div className="mt-6 space-y-4 rounded-xl border border-border bg-surface-muted p-5">
-              <h4 className="text-xs font-semibold uppercase tracking-wider text-muted">
-                Capabilities &amp; Scope
-              </h4>
-              <p className="text-sm leading-relaxed text-muted">{activeArea.description}</p>
-              <div className="space-y-2 pt-2">
-                {activeArea.deliverables.map((item, index) => (
-                  <div
-                    key={item}
-                    className="enter flex items-center gap-2 text-xs text-foreground"
-                    style={delay(120 + index * 55)}
-                  >
-                    <CheckCircle2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                    <span>{item}</span>
-                  </div>
-                ))}
+            <div className="mt-8 grid gap-8 lg:grid-cols-12">
+              <div className="space-y-4 lg:col-span-7">
+                <h4 className="text-xs font-semibold uppercase tracking-[0.14em] text-muted">
+                  Capabilities &amp; Scope
+                </h4>
+                <p className="text-base leading-relaxed text-foreground">
+                  {activeArea.description}
+                </p>
+                <p className="border-t border-border pt-4 text-xs text-muted">
+                  Production-grade architectures, strictly avoiding bloated dependencies.
+                </p>
               </div>
 
-              <div className="border-t border-border pt-4 text-xs text-muted">
-                Production-grade architectures, strictly avoiding bloated dependencies.
+              <div className="rounded-2xl border border-border bg-surface-muted p-6 lg:col-span-5">
+                <h4 className="mb-4 text-xs font-semibold uppercase tracking-[0.14em] text-muted">
+                  Deliverables
+                </h4>
+                <div className="space-y-3">
+                  {activeArea.deliverables.map((item, index) => (
+                    <div
+                      key={item}
+                      className="enter flex items-center gap-3 text-sm text-foreground"
+                      style={delay(120 + index * 55)}
+                    >
+                      <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
+                      <span>{item}</span>
+                    </div>
+                  ))}
+                </div>
               </div>
             </div>
           </div>

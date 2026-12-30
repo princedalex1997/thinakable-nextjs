@@ -17,31 +17,41 @@ export function SectionHeader({
   title,
   description,
   headingLevel = 'h2',
-  align = 'center',
+  align = 'left',
   className = '',
   priority = false,
 }: SectionHeaderProps) {
   const Heading = headingLevel;
-  const alignment =
-    align === 'center' ? 'mx-auto text-center items-center' : 'text-left items-start';
-  const wrapperClass = `flex max-w-3xl flex-col gap-4 ${alignment} ${className}`.trim();
 
-  const content = (
-    <>
-      {eyebrow && <span className="eyebrow">{eyebrow}</span>}
-      <Heading className="text-balance text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
-        {title}
-      </Heading>
-      {description && (
-        <p className="max-w-2xl text-pretty text-base leading-relaxed text-muted sm:text-lg">
-          {description}
-        </p>
-      )}
-    </>
-  );
+  const content =
+    align === 'center' ? (
+      <div className="mx-auto flex max-w-3xl flex-col items-center gap-6 text-center">
+        {eyebrow && <span className="eyebrow">{eyebrow}</span>}
+        <Heading className="section-title text-balance text-foreground">{title}</Heading>
+        {description && (
+          <p className="max-w-2xl text-pretty text-lead text-muted">{description}</p>
+        )}
+      </div>
+    ) : (
+      <div className="grid gap-6 border-b border-border pb-8 lg:grid-cols-12 lg:items-end lg:gap-8">
+        <div className="flex flex-col items-start gap-6 lg:col-span-7">
+          {eyebrow && <span className="eyebrow">{eyebrow}</span>}
+          <Heading className="section-title max-w-3xl text-balance text-foreground">
+            {title}
+          </Heading>
+        </div>
+        {description && (
+          <p className="max-w-xl text-pretty text-lead text-muted lg:col-span-5 lg:justify-self-end lg:pb-1">
+            {description}
+          </p>
+        )}
+      </div>
+    );
+
+  const wrapperClass = className;
 
   if (priority) {
-    return <div className={`enter ${wrapperClass}`}>{content}</div>;
+    return <div className={`enter ${wrapperClass}`.trim()}>{content}</div>;
   }
 
   return (

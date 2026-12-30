@@ -21,8 +21,8 @@ export function InsightsSection({
   const closeModal = useCallback(() => setSelectedArticle(null), []);
 
   return (
-    <section id="insights-section" className="border-b border-border py-20 md:py-24">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <section id="insights-section" className="section border-b border-border">
+      <div className="shell">
         <SectionHeader
           eyebrow="Knowledge & Research"
           title={title ?? 'Insights & Ideas'}
@@ -32,19 +32,19 @@ export function InsightsSection({
           }
           headingLevel={headingLevel}
           priority={headingLevel === 'h1'}
-          className="mb-16"
+          className="mb-12 md:mb-16"
         />
 
-        <Stagger className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3" step={90}>
+        <Stagger className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3 lg:gap-8" step={90}>
           {INSIGHTS_POSTS.map((post) => (
             <Reveal
               key={post.id}
               as="article"
-              className="card card-hover flex h-full flex-col justify-between p-6"
+              className="card card-hover flex h-full flex-col justify-between p-6 sm:p-8"
             >
               <div>
-                <div className="mb-3 flex items-center justify-between gap-2 text-xs text-muted">
-                  <span className="rounded-full border border-border bg-surface-muted px-2.5 py-0.5 font-semibold text-foreground">
+                <div className="mb-4 flex items-center justify-between gap-2 text-xs text-muted">
+                  <span className="rounded-full border border-border bg-surface-muted px-3 py-1 font-semibold text-foreground">
                     {post.category}
                   </span>
                   <span className="inline-flex items-center gap-1">
@@ -53,22 +53,22 @@ export function InsightsSection({
                   </span>
                 </div>
 
-                <h3 className="mb-3 line-clamp-2 text-base font-bold text-foreground">
+                <h3 className="mb-3 line-clamp-2 text-lg font-bold leading-snug text-foreground">
                   {post.title}
                 </h3>
 
-                <p className="mb-4 line-clamp-3 text-sm leading-relaxed text-muted">
+                <p className="mb-6 line-clamp-3 text-sm leading-relaxed text-muted">
                   {post.summary}
                 </p>
 
-                <div className="mb-5 space-y-1.5 border-t border-border pt-3">
-                  <p className="text-xs font-semibold uppercase tracking-wider text-muted">
+                <div className="mb-6 space-y-2 border-t border-border pt-4">
+                  <p className="text-xs font-semibold uppercase tracking-[0.14em] text-muted">
                     Key Highlights:
                   </p>
                   {post.keyTakeaways.slice(0, 2).map((takeaway) => (
                     <div
                       key={takeaway}
-                      className="flex items-start gap-1.5 text-xs text-foreground"
+                      className="flex items-start gap-2 text-xs text-foreground"
                     >
                       <CheckCircle2 className="mt-0.5 h-3 w-3 shrink-0" aria-hidden="true" />
                       <span className="line-clamp-1">{takeaway}</span>
@@ -77,7 +77,7 @@ export function InsightsSection({
                 </div>
               </div>
 
-              <div className="flex items-center justify-between border-t border-border pt-3">
+              <div className="flex items-center justify-between border-t border-border pt-4">
                 <span className="text-xs text-muted">{post.date}</span>
                 <button
                   type="button"

@@ -104,6 +104,19 @@ const PROJECTS: PortfolioItem[] = [
   },
 ];
 
+const BENTO_PATTERN = [
+  'lg:col-span-4',
+  'lg:col-span-2',
+  'lg:col-span-2',
+  'lg:col-span-4',
+];
+
+function getBentoSpan(index: number, total: number) {
+  if (total === 1) return 'lg:col-span-6';
+  if (total === 2) return 'lg:col-span-3';
+  return BENTO_PATTERN[index % BENTO_PATTERN.length];
+}
+
 export function PortfolioSection({
   headingLevel = 'h2',
   title,
@@ -118,26 +131,29 @@ export function PortfolioSection({
       : PROJECTS.filter((project) => project.industry === activeIndustry);
 
   return (
-    <section id="portfolio-section" className="border-b border-border py-20 md:py-24">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <section
+      id="portfolio-section"
+      className="section section-muted border-b border-border"
+    >
+      <div className="shell">
         <SectionHeader
           eyebrow="Selected Work"
           title={title ?? 'Portfolio & Case Studies'}
           description="Every project starts with a problem. We work with businesses and organisations to understand their requirements and convert them into practical digital solutions."
           headingLevel={headingLevel}
           priority={headingLevel === 'h1'}
-          className="mb-10"
+          className="mb-8 md:mb-12"
         />
 
         <Reveal
           variant="fadeInUp"
           delay={80}
-          className="mb-12 flex flex-wrap items-center justify-center gap-2"
+          className="mb-8 md:mb-12"
         >
           <div
             role="group"
             aria-label="Filter portfolio by industry"
-            className="flex flex-wrap items-center justify-center gap-2"
+            className="flex flex-wrap items-center gap-2"
           >
             {INDUSTRIES.map((industry) => {
               const active = activeIndustry === industry;
@@ -147,9 +163,9 @@ export function PortfolioSection({
                   type="button"
                   onClick={() => setActiveIndustry(industry)}
                   aria-pressed={active}
-                  className={`rounded-xl border px-4 py-2 text-xs font-medium transition-[background-color,border-color,color,transform] duration-200 active:scale-[0.97] ${
+                  className={`rounded-full border px-4 py-2 text-xs font-semibold transition-[background-color,border-color,color,transform,box-shadow] duration-200 active:scale-[0.97] ${
                     active
-                      ? 'border-primary bg-primary text-primary-foreground'
+                      ? 'border-primary bg-primary text-primary-foreground shadow-soft'
                       : 'border-border bg-surface text-muted hover:border-border-strong hover:text-foreground'
                   }`}
                 >
@@ -160,58 +176,61 @@ export function PortfolioSection({
           </div>
         </Reveal>
 
-        <Stagger className="grid grid-cols-1 gap-8 lg:grid-cols-2" step={90}>
-          {visibleProjects.map((project) => (
+        <Stagger
+          className="grid grid-cols-1 gap-6 lg:grid-cols-6"
+          step={90}
+        >
+          {visibleProjects.map((project, index) => (
             <Reveal
               key={project.id}
               as="article"
-              className="card card-hover flex h-full flex-col justify-between p-6 sm:p-8"
+              className={`card card-hover flex h-full flex-col justify-between p-6 sm:p-8 ${getBentoSpan(index, visibleProjects.length)}`}
             >
               <div>
-                <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+                <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
                   <span className="rounded-full border border-border bg-surface-muted px-3 py-1 text-xs font-semibold text-foreground">
                     {project.client}
                   </span>
-                  <span className="flex h-9 w-9 items-center justify-center rounded-lg border border-border bg-background">
-                    <AppIcon name={project.icon} className="h-4 w-4 text-foreground" />
+                  <span className="flex h-11 w-11 items-center justify-center rounded-2xl border border-border bg-background">
+                    <AppIcon name={project.icon} className="h-5 w-5 text-foreground" />
                   </span>
                 </div>
 
-                <h3 className="mb-1 text-xl font-bold text-foreground">{project.title}</h3>
+                <h3 className="mb-1 text-2xl font-bold text-foreground">{project.title}</h3>
                 <p className="text-sm text-muted">{project.industry}</p>
 
-                <dl className="mt-4 space-y-2 border-t border-border pt-4 text-sm">
+                <dl className="mt-6 space-y-4 border-t border-border pt-6 text-sm">
                   <div>
-                    <dt className="text-xs font-semibold uppercase tracking-wider text-muted">
+                    <dt className="text-xs font-semibold uppercase tracking-[0.14em] text-muted">
                       Challenge
                     </dt>
-                    <dd className="text-muted">{project.challenge}</dd>
+                    <dd className="mt-1 text-muted">{project.challenge}</dd>
                   </div>
                   <div>
-                    <dt className="text-xs font-semibold uppercase tracking-wider text-muted">
+                    <dt className="text-xs font-semibold uppercase tracking-[0.14em] text-muted">
                       Requirement
                     </dt>
-                    <dd className="text-muted">{project.requirement}</dd>
+                    <dd className="mt-1 text-muted">{project.requirement}</dd>
                   </div>
                   <div>
-                    <dt className="text-xs font-semibold uppercase tracking-wider text-muted">
+                    <dt className="text-xs font-semibold uppercase tracking-[0.14em] text-muted">
                       Solution
                     </dt>
-                    <dd className="text-foreground">{project.solution}</dd>
+                    <dd className="mt-1 text-foreground">{project.solution}</dd>
                   </div>
                 </dl>
 
                 {project.stats && (
-                  <div className="mt-5 grid grid-cols-2 gap-3">
+                  <div className="mt-6 grid grid-cols-2 gap-4">
                     {project.stats.map((stat) => (
                       <div
                         key={stat.label}
-                        className="rounded-xl border border-border bg-surface-muted p-3"
+                        className="rounded-2xl border border-border bg-surface-muted p-4"
                       >
-                        <p className="font-display text-xl font-bold text-foreground">
+                        <p className="font-display text-2xl font-bold text-foreground">
                           <CountUp value={stat.value} />
                         </p>
-                        <p className="mt-0.5 text-[11px] font-medium uppercase tracking-wider text-muted">
+                        <p className="mt-1 text-[11px] font-medium uppercase tracking-wider text-muted">
                           {stat.label}
                         </p>
                       </div>
@@ -219,19 +238,21 @@ export function PortfolioSection({
                   </div>
                 )}
 
-                <p className="mt-4 text-sm font-semibold text-foreground">{project.outcome}</p>
+                <p className="mt-6 border-l-2 border-foreground pl-4 text-sm font-semibold text-foreground">
+                  {project.outcome}
+                </p>
               </div>
 
-              <div className="mt-5 space-y-3 border-t border-border pt-4">
+              <div className="mt-6 space-y-4 border-t border-border pt-6">
                 <div>
-                  <span className="text-xs font-semibold uppercase tracking-wider text-muted">
+                  <span className="text-xs font-semibold uppercase tracking-[0.14em] text-muted">
                     Key Features
                   </span>
-                  <div className="mt-1.5 flex flex-wrap gap-1.5">
+                  <div className="mt-2 flex flex-wrap gap-2">
                     {project.keyFeatures.map((feature) => (
                       <span
                         key={feature}
-                        className="inline-flex items-center gap-1 rounded-md border border-border bg-background px-2 py-1 text-xs text-foreground"
+                        className="inline-flex items-center gap-1 rounded-lg border border-border bg-background px-2.5 py-1 text-xs text-foreground"
                       >
                         {feature}
                       </span>
@@ -240,14 +261,14 @@ export function PortfolioSection({
                 </div>
 
                 <div>
-                  <span className="text-xs font-semibold uppercase tracking-wider text-muted">
+                  <span className="text-xs font-semibold uppercase tracking-[0.14em] text-muted">
                     Technologies
                   </span>
-                  <div className="mt-1.5 flex flex-wrap gap-1.5">
+                  <div className="mt-2 flex flex-wrap gap-2">
                     {project.technologies.map((tech) => (
                       <span
                         key={tech}
-                        className="inline-flex items-center gap-1 rounded-md border border-border bg-background px-2 py-1 font-mono text-xs text-foreground"
+                        className="inline-flex items-center gap-1 rounded-lg border border-border bg-background px-2.5 py-1 font-mono text-xs text-foreground"
                       >
                         {tech}
                       </span>

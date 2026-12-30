@@ -19,7 +19,7 @@ interface AccordionProps {
 export function Accordion({
   items,
   defaultOpenIndex = null,
-  className = 'space-y-3',
+  className = 'space-y-4',
 }: AccordionProps) {
   const [openIndex, setOpenIndex] = useState<number | null>(defaultOpenIndex);
   const idPrefix = useId().replace(/:/g, '');
@@ -35,8 +35,10 @@ export function Accordion({
           <Reveal
             key={item.question}
             variant="fadeInUp"
-            className={`overflow-hidden rounded-2xl border ${
-              isOpen ? 'border-border-strong bg-surface' : 'border-border bg-surface'
+            className={`overflow-hidden rounded-card border shadow-soft transition-[border-color,box-shadow] duration-200 ${
+              isOpen
+                ? 'border-border-strong bg-surface shadow-lift'
+                : 'border-border bg-surface hover:border-border-strong'
             }`}
           >
             <h3>
@@ -46,15 +48,23 @@ export function Accordion({
                 aria-expanded={isOpen}
                 aria-controls={panelId}
                 onClick={() => setOpenIndex(isOpen ? null : index)}
-                className="flex w-full items-center justify-between gap-4 p-5 text-left text-sm font-semibold text-foreground transition-colors duration-200 hover:bg-surface-muted sm:p-6"
+                className="flex w-full items-center justify-between gap-4 p-6 text-left text-base font-semibold text-foreground transition-colors duration-200 hover:bg-surface-muted"
               >
                 <span>{item.question}</span>
-                <ChevronDown
-                  className={`h-4 w-4 shrink-0 transition-[transform,color] duration-300 ${
-                    isOpen ? 'rotate-180 text-foreground' : 'text-muted'
+                <span
+                  className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full border transition-[background-color,color,border-color] duration-300 ${
+                    isOpen
+                      ? 'border-primary bg-primary text-primary-foreground'
+                      : 'border-border text-muted'
                   }`}
-                  aria-hidden="true"
-                />
+                >
+                  <ChevronDown
+                    className={`h-4 w-4 transition-transform duration-300 ${
+                      isOpen ? 'rotate-180' : ''
+                    }`}
+                    aria-hidden="true"
+                  />
+                </span>
               </button>
             </h3>
             <div
@@ -65,7 +75,7 @@ export function Accordion({
               className={`accordion-panel ${isOpen ? 'is-open' : ''}`}
             >
               <div className="accordion-panel-inner">
-                <div className="accordion-content border-t border-border px-5 pb-6 pt-4 text-sm leading-relaxed text-muted sm:px-6">
+                <div className="accordion-content border-t border-border px-6 pb-6 pt-5 text-sm leading-relaxed text-muted">
                   {item.answer}
                 </div>
               </div>

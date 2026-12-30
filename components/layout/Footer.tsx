@@ -16,16 +16,23 @@ export function Footer() {
   const year = new Date().getFullYear();
 
   return (
-    <footer className="border-t border-border bg-surface-muted py-16 text-muted">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="stagger grid grid-cols-1 gap-10 border-b border-border pb-12 md:grid-cols-2 lg:grid-cols-12">
+    <footer className="relative overflow-hidden border-t border-border bg-surface-muted py-16 text-muted md:py-20">
+      <span
+        className="pointer-events-none absolute -bottom-6 left-1/2 -translate-x-1/2 select-none whitespace-nowrap font-display text-[19vw] font-bold leading-none tracking-tighter text-foreground opacity-[0.035]"
+        aria-hidden="true"
+      >
+        THINKABLE
+      </span>
+
+      <div className="shell relative z-10">
+        <div className="stagger grid grid-cols-1 gap-10 border-b border-border pb-12 md:grid-cols-2 lg:grid-cols-12 lg:gap-8">
           <Reveal variant="fadeInUp" className="space-y-4 lg:col-span-4">
             <Link
               href="/"
-              className="group inline-flex items-center gap-2.5"
+              className="group inline-flex items-center gap-3"
               aria-label="Thinkable Innovations home"
             >
-              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary font-display text-sm font-bold text-primary-foreground transition-transform duration-200 group-hover:scale-[1.04]">
+              <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary font-display text-sm font-bold text-primary-foreground shadow-soft transition-transform duration-200 group-hover:scale-[1.04]">
                 T
               </span>
               <span className="font-display text-lg font-bold tracking-tight text-foreground">
@@ -50,11 +57,11 @@ export function Footer() {
             </div>
           </Reveal>
 
-          <Reveal variant="fadeInUp" className="space-y-3 lg:col-span-3">
-            <h2 className="text-xs font-bold uppercase tracking-wider text-foreground">
+          <Reveal variant="fadeInUp" className="space-y-4 lg:col-span-3">
+            <h2 className="text-xs font-bold uppercase tracking-[0.14em] text-foreground">
               Services
             </h2>
-            <ul className="space-y-2 text-sm">
+            <ul className="space-y-3 text-sm">
               {FOOTER_SERVICES.map((item) => (
                 <li key={item.label}>
                   <Link
@@ -68,11 +75,11 @@ export function Footer() {
             </ul>
           </Reveal>
 
-          <Reveal variant="fadeInUp" className="space-y-3 lg:col-span-2">
-            <h2 className="text-xs font-bold uppercase tracking-wider text-foreground">
+          <Reveal variant="fadeInUp" className="space-y-4 lg:col-span-2">
+            <h2 className="text-xs font-bold uppercase tracking-[0.14em] text-foreground">
               Products
             </h2>
-            <ul className="space-y-2 text-sm">
+            <ul className="space-y-3 text-sm">
               {PRODUCTS_LIST.map((product) => (
                 <li key={product.id}>
                   <Link
@@ -86,12 +93,12 @@ export function Footer() {
             </ul>
           </Reveal>
 
-          <Reveal variant="fadeInUp" className="space-y-3 lg:col-span-3">
-            <h2 className="text-xs font-bold uppercase tracking-wider text-foreground">
+          <Reveal variant="fadeInUp" className="space-y-4 lg:col-span-3">
+            <h2 className="text-xs font-bold uppercase tracking-[0.14em] text-foreground">
               Company
             </h2>
-            <ul className="space-y-2.5 text-sm">
-              <li className="flex items-start gap-2">
+            <ul className="space-y-3 text-sm">
+              <li className="flex items-start gap-3">
                 <Phone className="mt-0.5 h-4 w-4 shrink-0 text-foreground" aria-hidden="true" />
                 <a
                   href={`tel:${COMPANY_INFO.phoneClean}`}
@@ -100,7 +107,7 @@ export function Footer() {
                   {COMPANY_INFO.phone}
                 </a>
               </li>
-              <li className="flex items-start gap-2">
+              <li className="flex items-start gap-3">
                 <Mail className="mt-0.5 h-4 w-4 shrink-0 text-foreground" aria-hidden="true" />
                 <a
                   href={`mailto:${COMPANY_INFO.email}`}
@@ -109,12 +116,12 @@ export function Footer() {
                   {COMPANY_INFO.email}
                 </a>
               </li>
-              <li className="flex items-start gap-2">
+              <li className="flex items-start gap-3">
                 <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-foreground" aria-hidden="true" />
                 <span className="text-muted">{COMPANY_INFO.location}</span>
               </li>
             </ul>
-            <div className="flex flex-wrap gap-x-4 gap-y-1 pt-1 text-xs">
+            <div className="flex flex-wrap gap-x-4 gap-y-2 pt-2 text-xs">
               <Link
                 href="/about"
                 className="link-underline text-muted transition-colors hover:text-foreground"
@@ -139,9 +146,9 @@ export function Footer() {
 
         <Reveal
           variant="fadeIn"
-          className="flex flex-col items-center justify-between gap-4 border-t border-border pt-8 text-xs text-muted sm:flex-row"
+          className="flex flex-col items-center justify-between gap-4 pt-8 text-xs text-muted sm:flex-row"
         >
-          <div className="flex flex-wrap items-center justify-center gap-4">
+          <div className="flex flex-wrap items-center justify-center gap-6">
             <Link
               href="/privacy-policy"
               className="link-underline text-muted transition-colors hover:text-foreground"

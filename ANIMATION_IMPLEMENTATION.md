@@ -34,7 +34,7 @@ Defined in `app/globals.css` under `:root`:
 | Token | Value | Use |
 |---|---|---|
 | `--ease-out-soft` | `cubic-bezier(0.22, 1, 0.36, 1)` | Standard premium ease-out for reveals, hovers, panels |
-| `--ease-in-out-soft` | `cubic-bezier(0.65, 0, 0.35, 1)` | Reserved for symmetrical transitions |
+| `--ease-in-out-soft` | `cubic-bezier(0.65, 0, 0.35, 1)` | Symmetrical ambient loops (orbs, scan line, bar sheen) |
 | `--duration-hover` | `180ms` | Button/link/input hover & focus |
 | `--duration-fast` | `220ms` | Small state transitions |
 | `--duration-reveal` | `600ms` | Scroll reveal |
@@ -60,6 +60,10 @@ mirroring the CSS keyframes.
 | `overlayIn` | Modal and mobile-menu backdrops |
 | `modalPanelIn` | Modal panel, WhatsApp chat panel |
 | `mobileMenuPanelIn` | Mobile navigation drawer |
+| `ambientDrift` | Hero ambient orbs (`.ambient-orb`, 16s alternate drift/scale) |
+| `previewScan` | Hero preview scan line (`.preview-scan::after`, 6.5s linear) |
+| `livePulse` | Live status dot in the hero preview (`.live-dot`, 2.4s) |
+| `barSheen` | Progress bar sheen in the AI preview tab (`.sheen-bar::after`, 3.2s) |
 
 ## Reusable Variants
 
@@ -149,7 +153,7 @@ Applied to:
 
 - Buttons: `.btn-primary`, `.btn-secondary`, `.btn-ghost` use `180ms` transitions (opacity,
   border/background, color, 1px lift on hover, press scale).
-- Cards: `.card-hover` lifts `3px` and transitions border/shadow only on hover-capable
+- Cards: `.card-hover` lifts `4px` and transitions border/shadow only on hover-capable
   pointers (`@media (hover: hover) and (pointer: fine)`), preventing sticky hover on touch.
 - Links: `.link-underline` uses `scaleX` on a pseudo-element (`180ms`) instead of animating
   layout-affecting properties.
@@ -189,6 +193,8 @@ Applied to:
   - Smooth scrolling is disabled.
   - The pre-hydration script does not add `motion-ready`.
   - Image zoom and hover transforms are disabled.
+  - Cinemagraph ambience (`.ambient-orb`, `.live-dot`) is paused, and the scan line /
+    sheen overlay pseudo-elements are hidden.
 - Content is visible without JavaScript; no content depends on an animation completing to
   become readable or interactive.
 - Focus-visible outlines remain intact; animated wrappers do not remove focus styles.
@@ -209,7 +215,10 @@ Applied to:
   only the toggle button presentation animates.
 - Form validation/handoff logic in `lib/enquiry.ts` and the honest WhatsApp/email handoff flow
   are unchanged.
-- No continuous looping/decorative background animations, parallax, or video were added.
+- CSS-only ambient cinemagraph details (hero orbs, preview scan line, live dot, progress
+  bar sheen) are transform/opacity/box-shadow keyframes with no JS timers; they are
+  disabled under `prefers-reduced-motion`. No video, canvas, parallax or continuous JS
+  animation loops are used.
 
 ## Verification
 

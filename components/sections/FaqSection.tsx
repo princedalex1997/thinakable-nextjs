@@ -7,17 +7,19 @@ export function FaqSection() {
   return (
     <section
       id="faq-section"
-      className="border-y border-border bg-surface-muted py-20 md:py-24"
+      className="section section-muted border-y border-border"
     >
-      <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
-        <SectionHeader
-          eyebrow="Clear Answers"
-          title="Frequently Asked Questions"
-          description="Have questions about our engagement models, technical capabilities, or deliverables? Here is everything you need to know."
-          className="mb-16"
-        />
+      <div className="shell">
+        <div className="mx-auto max-w-5xl">
+          <SectionHeader
+            eyebrow="Clear Answers"
+            title="Frequently Asked Questions"
+            description="Have questions about our engagement models, technical capabilities, or deliverables? Here is everything you need to know."
+            className="mb-12 md:mb-16"
+          />
 
-        <Accordion items={FAQS_LIST} defaultOpenIndex={0} />
+          <Accordion items={FAQS_LIST} defaultOpenIndex={0} />
+        </div>
       </div>
     </section>
   );

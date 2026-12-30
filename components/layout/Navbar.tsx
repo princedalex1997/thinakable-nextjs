@@ -119,19 +119,19 @@ export function Navbar() {
     <>
       <header
         id="main-navigation-bar"
-        className={`enter-fade fixed inset-x-0 top-0 z-50 border-b backdrop-blur-md transition-[background-color,border-color,box-shadow] duration-300 ${
+        className={`enter-fade glass fixed inset-x-0 top-0 z-50 border-b transition-[background-color,border-color,box-shadow] duration-300 ${
           isScrolled
             ? 'border-border bg-background/85 shadow-soft'
             : 'border-transparent bg-background/70'
         }`}
       >
-        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:h-20 lg:px-8">
+        <div className="shell flex h-16 items-center justify-between gap-4 lg:h-20">
           <Link
             href="/"
-            className="group flex shrink-0 items-center gap-2.5 rounded-lg"
+            className="group flex shrink-0 items-center gap-3 rounded-lg"
             aria-label="Thinkable Innovations home"
           >
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary font-display text-sm font-bold text-primary-foreground transition-transform duration-200 group-hover:scale-[1.04]">
+            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary font-display text-sm font-bold text-primary-foreground shadow-soft transition-transform duration-200 group-hover:scale-[1.04]">
               T
             </span>
             <span className="font-display text-base font-bold tracking-tight text-foreground sm:text-lg">
@@ -147,9 +147,9 @@ export function Navbar() {
                   key={link.href}
                   href={link.href}
                   aria-current={active ? 'page' : undefined}
-                  className={`rounded-lg px-3 py-2 text-sm font-medium transition-colors duration-200 ${
+                  className={`rounded-full px-3 py-2 text-sm font-medium transition-colors duration-200 ${
                     active
-                      ? 'bg-surface-muted text-foreground'
+                      ? 'bg-primary text-primary-foreground'
                       : 'text-muted hover:bg-surface-muted hover:text-foreground'
                   }`}
                 >
@@ -159,7 +159,7 @@ export function Navbar() {
             })}
           </nav>
 
-          <div className="hidden items-center gap-2 lg:flex">
+          <div className="hidden items-center gap-3 lg:flex">
             <ThemeToggle />
             <Link
               href="/quote?service=Custom%20Software"
@@ -180,7 +180,7 @@ export function Navbar() {
               ref={triggerRef}
               type="button"
               id="mobile-menu-toggle-btn"
-              className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-border bg-surface text-foreground transition-[background-color,transform] duration-200 hover:bg-surface-muted active:scale-95"
+              className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-border bg-surface text-foreground transition-[background-color,transform] duration-200 hover:bg-surface-muted active:scale-95"
               onClick={openMenu}
               aria-label="Open main navigation"
               aria-expanded={mobileMenuOpen}
@@ -194,7 +194,7 @@ export function Navbar() {
 
       {mobileMenuMounted && (
         <div
-          className="mobile-menu-overlay fixed inset-0 z-[60] bg-background/95 backdrop-blur-md lg:hidden"
+          className="mobile-menu-overlay fixed inset-0 z-[60] bg-background/85 backdrop-blur-xl lg:hidden"
           data-state={mobileMenuOpen ? 'open' : 'closed'}
           onMouseDown={(event) => {
             if (event.target === event.currentTarget) closeMenu();
@@ -206,10 +206,10 @@ export function Navbar() {
             role="dialog"
             aria-modal="true"
             aria-label="Site navigation"
-            className="mobile-menu-panel mx-auto flex h-full max-w-5xl flex-col px-4 py-4 sm:px-6"
+            className="mobile-menu-panel mx-auto flex h-full max-w-5xl flex-col px-5 py-4 sm:px-8"
           >
             <div className="flex items-center justify-between">
-              <span className="font-display text-sm font-bold uppercase tracking-wider text-muted">
+              <span className="font-display text-xs font-bold uppercase tracking-[0.16em] text-muted">
                 Navigation
               </span>
               <button
@@ -224,7 +224,7 @@ export function Navbar() {
             </div>
 
             <nav
-              className="my-auto flex flex-col gap-1 overflow-y-auto py-6"
+              className="my-auto flex flex-col gap-1 overflow-y-auto py-8"
               aria-label="Mobile navigation"
             >
               {NAV_LINKS.map((link, index) => {
@@ -235,10 +235,10 @@ export function Navbar() {
                     href={link.href}
                     onClick={closeMenu}
                     aria-current={active ? 'page' : undefined}
-                    className={`enter rounded-xl px-4 py-3 text-lg font-medium transition-colors duration-200 ${
+                    className={`enter rounded-2xl px-5 py-4 font-display text-2xl font-semibold transition-colors duration-200 ${
                       active
-                        ? 'bg-surface-muted text-foreground'
-                        : 'text-muted hover:bg-surface-muted hover:text-foreground'
+                        ? 'bg-primary text-primary-foreground'
+                        : 'text-foreground hover:bg-surface-muted'
                     }`}
                     style={{ '--enter-delay': `${60 + index * 35}ms` } as React.CSSProperties}
                   >
@@ -248,7 +248,7 @@ export function Navbar() {
               })}
             </nav>
 
-            <div className="space-y-3 border-t border-border pt-4">
+            <div className="space-y-4 border-t border-border pt-6">
               <Link
                 href="/quote?service=Custom%20Software"
                 onClick={closeMenu}

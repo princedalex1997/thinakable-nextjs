@@ -22,7 +22,7 @@ export const ThemeToggle: React.FC<ThemeToggleProps> = ({
       onClick={toggleTheme}
       aria-label={label}
       title={label}
-      className={`group inline-flex h-9 items-center justify-center gap-2 rounded-xl border border-border bg-surface px-2.5 text-foreground transition-[background-color,border-color,transform] duration-200 hover:bg-surface-hover active:scale-95 ${className}`}
+      className={`group inline-flex h-10 items-center justify-center gap-2 rounded-xl border border-border bg-surface px-3 text-foreground transition-[background-color,border-color,transform] duration-200 hover:bg-surface-hover active:scale-95 ${className}`}
     >
       <span className="relative flex h-4 w-4 items-center justify-center" aria-hidden="true">
         <Sun

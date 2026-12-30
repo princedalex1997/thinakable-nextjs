@@ -134,3 +134,27 @@ Scripts added to `package.json`: `typecheck`, `test`, `test:watch`, `assets`.
 - **Not re-tested in this pass:** Lighthouse/Core Web Vitals, external axe/WAVE, real screen readers, Safari/Firefox/iOS/Android hardware, pixel visual regression, load/penetration testing, and production CDN/TLS configuration. Local production build, automated tests, HTTP/header checks and Chromium CDP checks passed.
 - **Legal pages** contain accurate descriptions of current website behavior and general terms; they are not a substitute for legal review.
 - **Agent feedback:** `experimental.agentFeedback` remains enabled per `AGENTS.md`; one feedback-instructions pass was executed before final response.
+
+## 11. Design-System Upgrade (2026-12-30)
+
+A sequential UI/UX pass applied 12 design principles while preserving all content, routes,
+forms, business logic, integrations, SEO and the strict black-and-white identity.
+
+| Principle | Implementation |
+|---|---|
+| 1. Visual hierarchy | Editorial left-aligned `SectionHeader` with 12-column title/description split, eyebrow + hairline rule, display/section/card type scale (`.text-display`, `.section-title`, `.card-title`, `.text-lead`) |
+| 2. 8-point grid | Tailwind 4px scale used in even multiples for main rhythm; `.shell` max-width `88rem`, responsive gutters, `.section` vertical spacing tokens |
+| 3. White space | Generous section padding tokens (`--section-space`), consistent `mb-12 md:mb-16` header spacing, `max-w-5xl` FAQ/legal measure |
+| 4. Typography pairing | Space Grotesk display/headings paired with Plus Jakarta Sans body; refined tracking/line-height tokens |
+| 5. 60-30-10 color | Monochrome tokens in `app/globals.css`; neutral white/black base ~60%, tinted surfaces/borders ~30%, inverse black/white accent surfaces (`.card-accent`, `.on-accent*`) ~10% |
+| 6. Full-bleed layout | Full-width `.section` bands with alternating `.section-muted` backgrounds and inner `.shell` content; full-bleed hero grid/scrim |
+| 7. Scrim | `.scrim-hero`, `.scrim-overlay`, hero radial gradient scrim and modal/menu backdrop blur |
+| 8. Depth & layering | Layered hero preview offset frame (`.hero-preview-frame`), glass surfaces, elevation layers, ambient orbs behind content |
+| 9. Bento grid | Asymmetric 12-column product bento, 6-column portfolio bento with dynamic filter spans, 7-step process bento with oversized numerals |
+| 10. Elevation | Three-step elevation scale (`--elevation-1/2/3` mapped to `shadow-soft/lift/float`), hover lift, modal/chat floating panels |
+| 11. Glassmorphism | `.glass` utility with `backdrop-filter`, `@supports` fallback, glass header/modal/chat panel and eyebrow pills |
+| 12. Cinemagraph | CSS-only ambient orbs, preview scan line, live dot pulse and progress sheen; disabled under `prefers-reduced-motion` |
+
+- **Centralization:** every theme colour/token lives in `app/globals.css`; no hardcoded colour values remain in components.
+- **Preserved behaviour:** contact/quote validation and WhatsApp/email handoff, theme persistence, mobile nav focus trap/Escape, accordion ARIA, hero/tech tab keyboard support, portfolio filter `aria-pressed`, modal focus trap/Escape, WhatsApp panel, and CountUp all verified unchanged.
+- **Verification:** lint, typecheck, 12 unit/component tests, production build (18 routes), route status checks (200/404), 60 page/width overflow checks across 320–1440px, dark mobile checks, functional browser checks and reduced-motion screenshots all passed with no runtime/console errors on valid routes.

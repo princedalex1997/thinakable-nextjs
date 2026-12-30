@@ -63,6 +63,13 @@ const PRODUCTS: ProductItem[] = [
   },
 ];
 
+const BENTO_SPANS = [
+  'lg:col-span-7',
+  'lg:col-span-5',
+  'lg:col-span-5',
+  'lg:col-span-7',
+];
+
 export function ProductsSection({
   headingLevel = 'h2',
   title,
@@ -71,21 +78,21 @@ export function ProductsSection({
   title?: string;
 }) {
   return (
-    <section id="products-section" className="py-20 md:py-24">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <section id="products-section" className="section border-b border-border">
+      <div className="shell">
         <SectionHeader
           eyebrow="Software Products Built for Recurring Challenges"
           title={title ?? 'Products Built for Real Challenges'}
           description="Thinkable Innovations is building a portfolio of technology products designed to solve recurring business and institutional challenges."
           headingLevel={headingLevel}
           priority={headingLevel === 'h1'}
-          className="mb-12"
+          className="mb-12 md:mb-16"
         />
 
         <Reveal
           variant="fadeInUp"
           delay={80}
-          className="mx-auto mb-10 grid max-w-2xl grid-cols-1 gap-4 sm:grid-cols-2"
+          className="card card-elevated mb-8 grid grid-cols-1 gap-4 p-4 sm:grid-cols-2 sm:p-6 md:mb-12 lg:max-w-3xl"
         >
           <div>
             <label htmlFor="products-budget" className="label-field">
@@ -112,41 +119,47 @@ export function ProductsSection({
           </div>
         </Reveal>
 
-        <Stagger className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4" step={80}>
-          {PRODUCTS.map((product) => (
+        <Stagger className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-12" step={80}>
+          {PRODUCTS.map((product, index) => (
             <Reveal
               key={product.id}
               as="article"
-              className="card card-hover flex h-full flex-col justify-between p-5"
+              className={`card card-hover flex h-full flex-col justify-between p-6 sm:p-8 ${BENTO_SPANS[index] ?? 'lg:col-span-6'}`}
             >
               <div>
-                <div className="flex items-center justify-between gap-3">
-                  <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-border bg-background">
+                <div className="flex items-center justify-between gap-4">
+                  <span className="flex h-12 w-12 items-center justify-center rounded-2xl border border-border bg-surface-muted">
                     <AppIcon name={product.icon} className="h-5 w-5 text-foreground" />
                   </span>
-                  <span className="rounded-full border border-border bg-background px-3 py-1 text-xs font-semibold text-foreground">
+                  <span
+                    className={`rounded-full px-3 py-1 text-xs font-semibold ${
+                      product.status === 'In Development'
+                        ? 'bg-primary text-primary-foreground'
+                        : 'border border-border bg-background text-foreground'
+                    }`}
+                  >
                     {product.status}
                   </span>
                 </div>
 
-                <h3 className="mt-4 text-base font-bold text-foreground">{product.title}</h3>
+                <h3 className="mt-6 text-xl font-bold text-foreground">{product.title}</h3>
                 <p className="mt-1 text-sm text-muted">{product.tagline}</p>
-                <p className="mt-4 border-t border-border pt-3 text-sm leading-relaxed text-muted">
+                <p className="mt-4 border-t border-border pt-4 text-sm leading-relaxed text-muted">
                   {product.description}
                 </p>
 
                 <div
                   id={`product-modules-${product.id}`}
-                  className="mt-4 scroll-mt-24 border-t border-border pt-3"
+                  className="mt-6 scroll-mt-28 border-t border-border pt-4"
                 >
-                  <span className="text-xs font-semibold uppercase tracking-wider text-muted">
+                  <span className="text-xs font-semibold uppercase tracking-[0.14em] text-muted">
                     Modules
                   </span>
-                  <div className="mt-2 flex flex-wrap items-center gap-1.5">
+                  <div className="mt-3 flex flex-wrap items-center gap-2">
                     {product.modules.map((module) => (
                       <span
                         key={module}
-                        className="rounded-md border border-border bg-background px-2.5 py-1 font-mono text-xs text-foreground transition-colors duration-200 hover:border-border-strong"
+                        className="rounded-lg border border-border bg-background px-2.5 py-1 font-mono text-xs text-foreground transition-colors duration-200 hover:border-border-strong"
                       >
                         {module}
                       </span>
@@ -155,7 +168,7 @@ export function ProductsSection({
                 </div>
               </div>
 
-              <div className="mt-5 flex flex-wrap gap-2">
+              <div className="mt-8 flex flex-wrap gap-2">
                 <Link
                   href={`/quote?service=${product.id}`}
                   className="btn-primary group text-xs"

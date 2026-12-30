@@ -11,21 +11,20 @@ export function ServicesSection({
   title?: string;
 }) {
   return (
-    <section
-      id="services-section"
-      className="border-y border-border bg-surface-muted py-20 md:py-24"
-    >
-      <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
-        <SectionHeader
-          eyebrow="Clear Answers"
-          title={title ?? 'Our Core Services'}
-          description="From building your first digital presence to developing complex business applications, Thinkable Innovations provides end-to-end technology and digital solutions."
-          headingLevel={headingLevel}
-          priority={headingLevel === 'h1'}
-          className="mb-16"
-        />
+    <section id="services-section" className="section border-b border-border">
+      <div className="shell">
+        <div className="mx-auto max-w-5xl">
+          <SectionHeader
+            eyebrow="Clear Answers"
+            title={title ?? 'Our Core Services'}
+            description="From building your first digital presence to developing complex business applications, Thinkable Innovations provides end-to-end technology and digital solutions."
+            headingLevel={headingLevel}
+            priority={headingLevel === 'h1'}
+            className="mb-12 md:mb-16"
+          />
 
-        <Accordion items={FAQS_LIST} />
+          <Accordion items={FAQS_LIST} />
+        </div>
       </div>
     </section>
   );

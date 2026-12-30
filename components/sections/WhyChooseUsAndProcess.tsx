@@ -11,23 +11,23 @@ export function WhyChooseUsAndProcess() {
     <div id="why-and-process-wrapper">
       <section
         id="why-choose-us-section"
-        className="border-b border-border bg-surface-muted py-20 md:py-24"
+        className="section section-muted border-b border-border"
       >
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="shell">
           <SectionHeader
             eyebrow="The Thinkable Advantage"
             title="Why Choose Thinkable Innovations?"
             description="We combine business understanding with solid technical craftsmanship to deliver practical systems you actually enjoy using."
-            className="mb-16"
+            className="mb-12 md:mb-16"
           />
 
-          <Stagger className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3" step={80}>
+          <Stagger className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3 lg:gap-8" step={80}>
             {WHY_CHOOSE_US.map((item) => (
-              <Reveal key={item.title} as="article" className="card card-hover p-6">
-                <span className="mb-4 flex h-11 w-11 items-center justify-center rounded-xl border border-border bg-surface-muted">
+              <Reveal key={item.title} as="article" className="card card-hover p-6 sm:p-8">
+                <span className="mb-6 flex h-12 w-12 items-center justify-center rounded-2xl border border-border bg-surface-muted">
                   <AppIcon name={item.icon} className="h-5 w-5 text-foreground" />
                 </span>
-                <h3 className="mb-2 text-lg font-bold text-foreground">{item.title}</h3>
+                <h3 className="mb-2 text-xl font-bold text-foreground">{item.title}</h3>
                 <p className="text-sm leading-relaxed text-muted">{item.desc}</p>
               </Reveal>
             ))}
@@ -36,20 +36,20 @@ export function WhyChooseUsAndProcess() {
           <Reveal
             variant="fadeInUp"
             delay={100}
-            className="card mx-auto mt-12 flex max-w-4xl flex-col items-center justify-between gap-4 p-6 sm:flex-row"
+            className="card card-accent mx-auto mt-12 flex max-w-5xl flex-col items-start justify-between gap-6 p-6 sm:p-8 md:flex-row md:items-center"
           >
             <div className="flex items-center gap-4">
-              <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-primary font-bold text-primary-foreground">
+              <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-primary-foreground font-display text-sm font-bold text-primary">
                 PK
               </span>
               <div>
-                <p className="text-sm font-bold text-foreground">{COMPANY_INFO.proprietor}</p>
-                <p className="text-xs text-muted">
+                <p className="text-base font-bold on-accent">{COMPANY_INFO.proprietor}</p>
+                <p className="text-xs on-accent-muted">
                   Proprietor &amp; Technology Lead — Thinkable Innovations
                 </p>
               </div>
             </div>
-            <p className="max-w-md text-sm text-muted sm:text-right">
+            <p className="max-w-md text-sm leading-relaxed on-accent-muted md:text-right">
               &ldquo;We treat your business with the care of a trusted in-house team. No junior sales
               reps, no hidden handoffs.&rdquo;
             </p>
@@ -57,46 +57,54 @@ export function WhyChooseUsAndProcess() {
         </div>
       </section>
 
-      <section id="process-section" className="border-b border-border py-20 md:py-24">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <section id="process-section" className="section border-b border-border">
+        <div className="shell">
           <SectionHeader
             eyebrow="Structured Execution"
             title="From Idea to Implementation"
             description="A transparent, battle-tested 7-step engineering methodology that eliminates uncertainty and ensures predictable milestones."
-            className="mb-16"
+            className="mb-12 md:mb-16"
           />
 
-          <Stagger as="ol" className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4" step={70}>
+          <Stagger as="ol" className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4" step={70}>
             {PROCESS_STEPS.map((step, index) => (
               <Reveal
                 key={step.step}
                 as="li"
-                className={`card card-hover p-5 ${
+                className={`card card-hover relative overflow-hidden p-6 ${
                   index === PROCESS_STEPS.length - 1 ? 'lg:col-span-2' : ''
                 }`}
               >
-                <div className="mb-3 flex items-center justify-between">
-                  <span className="font-mono text-xs font-semibold uppercase text-muted">
-                    Step {step.step}
-                  </span>
-                  <span className="h-2 w-2 rounded-full bg-foreground" aria-hidden="true" />
+                <span
+                  className="pointer-events-none absolute right-4 top-2 select-none font-display text-7xl font-bold leading-none text-foreground opacity-[0.06]"
+                  aria-hidden="true"
+                >
+                  {String(step.step).padStart(2, '0')}
+                </span>
+                <div className="relative z-10">
+                  <div className="mb-4 flex items-center justify-between">
+                    <span className="font-mono text-xs font-semibold uppercase tracking-wider text-muted">
+                      Step {step.step}
+                    </span>
+                    <span className="h-2 w-2 rounded-full bg-foreground" aria-hidden="true" />
+                  </div>
+                  <h3 className="text-lg font-bold text-foreground">{step.title}</h3>
+                  <p className="mt-1 text-xs font-semibold text-muted">{step.subtitle}</p>
+                  <p className="mt-3 text-sm leading-relaxed text-muted">{step.desc}</p>
                 </div>
-                <h3 className="text-base font-bold text-foreground">{step.title}</h3>
-                <p className="mt-0.5 text-xs font-semibold text-muted">{step.subtitle}</p>
-                <p className="mt-2 text-sm leading-relaxed text-muted">{step.desc}</p>
               </Reveal>
             ))}
           </Stagger>
 
           <Reveal
             variant="fadeIn"
-            className="mt-12 flex flex-col items-center justify-between gap-4 rounded-card border border-border bg-surface-muted p-6 sm:flex-row"
+            className="card card-elevated mt-12 flex flex-col items-start justify-between gap-6 p-6 sm:p-8 md:flex-row md:items-center"
           >
             <div>
-              <p className="text-sm font-bold text-foreground">
+              <p className="text-base font-bold text-foreground">
                 Verified deliverables, weekly progress sync and zero guesswork.
               </p>
-              <p className="mt-1 text-xs text-muted">
+              <p className="mt-2 text-sm text-muted">
                 No commitment required for an initial discovery call.
               </p>
             </div>

@@ -14,16 +14,15 @@ const delay = (ms: number): CSSProperties => ({ '--enter-delay': `${ms}ms` }) as
 
 export default function TermsPage() {
   return (
-    <article className="mx-auto max-w-3xl px-4 py-16 sm:px-6 md:py-24 lg:px-8">
-      <span className="eyebrow enter-fade">Legal</span>
-      <h1
-        className="enter mt-4 text-3xl font-bold tracking-tight text-foreground sm:text-4xl"
-        style={delay(70)}
-      >
-        Terms &amp; Conditions
-      </h1>
+    <article className="mx-auto max-w-4xl px-5 py-16 sm:px-8 md:py-24">
+      <div className="mb-12 border-b border-border pb-8">
+        <span className="eyebrow enter-fade">Legal</span>
+        <h1 className="section-title enter mt-6 text-foreground" style={delay(70)}>
+          Terms &amp; Conditions
+        </h1>
+      </div>
 
-      <Stagger className="mt-8 space-y-6 text-sm leading-relaxed text-muted sm:text-base" step={50}>
+      <Stagger className="space-y-8 text-sm leading-relaxed text-muted sm:text-base" step={50}>
         <Reveal variant="fadeInUp">
           <p>
             The content on this website is provided for general information about Thinkable
@@ -50,7 +49,7 @@ export default function TermsPage() {
             information from time to time.
           </p>
         </Reveal>
-        <Reveal as="section" variant="fadeInUp" className="card space-y-2 p-5">
+        <Reveal as="section" variant="fadeInUp" className="card space-y-3 p-6">
           <p className="text-xs text-muted">
             For project-specific terms or contract inquiries:
           </p>
