@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react';
+import React, { useEffect } from 'react';
 import { Sun, Moon } from 'lucide-react';
 import { useTheme } from '@/context/ThemeContext';
 
@@ -9,12 +9,53 @@ interface ThemeToggleProps {
   className?: string;
 }
 
+const DARK_START = 18 * 60 + 30; // 6:30 PM in minutes
+const LIGHT_START = 6 * 60 + 30; // 6:30 AM in minutes
+const STORAGE_KEY = 'theme-schedule-period';
+
+const getSchedule = () => {
+  const now = new Date();
+  const minutes = now.getHours() * 60 + now.getMinutes();
+  const shouldBeDark = minutes >= DARK_START || minutes < LIGHT_START;
+
+  // Shift back 6.5 hours so one whole night (6:30 PM to 6:30 AM) has the same date
+  const shifted = new Date(now.getTime() - LIGHT_START * 60 * 1000);
+  const period = `${shifted.toDateString()}-${shouldBeDark ? 'night' : 'day'}`;
+
+  return { shouldBeDark, period };
+};
+
 export const ThemeToggle: React.FC<ThemeToggleProps> = ({
   showLabel = false,
   className = '',
 }) => {
   const { isDark, toggleTheme } = useTheme();
   const label = `Switch to ${isDark ? 'light' : 'dark'} mode`;
+
+  useEffect(() => {
+    const syncTheme = () => {
+      const { shouldBeDark, period } = getSchedule();
+
+      // Already applied for this period, so keep the user's manual choice
+      if (localStorage.getItem(STORAGE_KEY) === period) return;
+
+      localStorage.setItem(STORAGE_KEY, period);
+      if (isDark !== shouldBeDark) toggleTheme();
+    };
+
+    // Small delay lets ThemeContext load its saved theme first
+    const timeout = setTimeout(syncTheme, 0);
+    // Check regularly in case the page stays open across 6:30
+    const interval = setInterval(syncTheme, 30 * 1000);
+    // Check again when the user returns to the tab
+    document.addEventListener('visibilitychange', syncTheme);
+
+    return () => {
+      clearTimeout(timeout);
+      clearInterval(interval);
+      document.removeEventListener('visibilitychange', syncTheme);
+    };
+  }, [isDark, toggleTheme]);
 
   return (
     <button
