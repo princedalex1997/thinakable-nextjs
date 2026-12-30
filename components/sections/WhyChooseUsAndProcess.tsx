@@ -1,182 +1,118 @@
-'use client';
+import React from 'react';
+import Link from 'next/link';
+import { ArrowRight } from 'lucide-react';
+import { COMPANY_INFO, PROCESS_STEPS, WHY_CHOOSE_US } from '@/data/siteData';
+import { AppIcon } from '@/components/ui/AppIcon';
+import { SectionHeader } from '@/components/ui/SectionHeader';
+import { Reveal, Stagger } from '@/components/motion/Reveal';
 
-import React, { useState } from 'react';
-import { motion } from 'motion/react';
-import { 
-  Target, 
-  Sliders, 
-  CheckCircle2, 
-  Boxes, 
-  MessageSquare, 
-  ShieldCheck, 
-  ArrowRight,
-  Sparkles,
-  ChevronRight
-} from 'lucide-react';
-import { WHY_CHOOSE_US, PROCESS_STEPS, COMPANY_INFO } from '@/data/siteData';
-
-interface WhyChooseUsAndProcessProps {
-  onStartProject: () => void;
-}
-
-export const WhyChooseUsAndProcess: React.FC<WhyChooseUsAndProcessProps> = ({ onStartProject }) => {
-  const [activeStep, setActiveStep] = useState(0);
-
-  const getPillarIcon = (icon: string) => {
-    switch (icon) {
-      case 'Target': return <Target className="w-5 h-5 text-blue-400" />;
-      case 'Sliders': return <Sliders className="w-5 h-5 text-indigo-400" />;
-      case 'CheckCircle2': return <CheckCircle2 className="w-5 h-5 text-cyan-400" />;
-      case 'Boxes': return <Boxes className="w-5 h-5 text-purple-400" />;
-      case 'MessageSquareCheck': return <MessageSquare className="w-5 h-5 text-emerald-400" />;
-      case 'ShieldCheck': return <ShieldCheck className="w-5 h-5 text-amber-400" />;
-      default: return <Target className="w-5 h-5 text-blue-400" />;
-    }
-  };
-
+export function WhyChooseUsAndProcess() {
   return (
     <div id="why-and-process-wrapper">
-      {/* Why Choose Thinkable Innovations */}
-      <section id="why-choose-us-section" className="py-24 bg-slate-100/70 dark:bg-slate-900/60 border-b border-slate-200 dark:border-slate-800/80 transition-colors">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          
-          <div className="max-w-3xl mx-auto text-center space-y-4 mb-16">
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-50 dark:bg-blue-500/10 border border-blue-200 dark:border-blue-500/20 text-xs font-semibold text-blue-600 dark:text-blue-400">
-              <span>The Thinkable Advantage</span>
-            </div>
-            <h2 className="text-3xl sm:text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight">
-              Why Choose Thinkable Innovations?
-            </h2>
-            <p className="text-base sm:text-lg text-slate-600 dark:text-slate-300">
-              We combine business understanding with solid technical craftsmanship to deliver practical systems you actually enjoy using.
-            </p>
-          </div>
+      <section
+        id="why-choose-us-section"
+        className="border-b border-border bg-surface-muted py-20 md:py-24"
+      >
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <SectionHeader
+            eyebrow="The Thinkable Advantage"
+            title="Why Choose Thinkable Innovations?"
+            description="We combine business understanding with solid technical craftsmanship to deliver practical systems you actually enjoy using."
+            className="mb-16"
+          />
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {WHY_CHOOSE_US.map((item, idx) => (
-              <div
-                key={idx}
-                className="p-6 rounded-2xl bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800/80 hover:border-blue-300 dark:hover:border-slate-700 transition-all duration-200 shadow-sm hover:shadow-lg hover:shadow-blue-500/5 dark:hover:shadow-blue-950/20 group"
-              >
-                <div className="w-11 h-11 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex items-center justify-center mb-4 group-hover:scale-105 transition-transform">
-                  {getPillarIcon(item.icon)}
-                </div>
-                <h3 className="text-lg font-bold text-slate-900 dark:text-white mb-2 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
-                  {item.title}
-                </h3>
-                <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
-                  {item.desc}
-                </p>
-              </div>
+          <Stagger className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3" step={80}>
+            {WHY_CHOOSE_US.map((item) => (
+              <Reveal key={item.title} as="article" className="card card-hover p-6">
+                <span className="mb-4 flex h-11 w-11 items-center justify-center rounded-xl border border-border bg-surface-muted">
+                  <AppIcon name={item.icon} className="h-5 w-5 text-foreground" />
+                </span>
+                <h3 className="mb-2 text-lg font-bold text-foreground">{item.title}</h3>
+                <p className="text-sm leading-relaxed text-muted">{item.desc}</p>
+              </Reveal>
             ))}
-          </div>
+          </Stagger>
 
-          {/* Proprietor Note Callout */}
-          <div className="mt-12 p-6 rounded-2xl bg-white dark:bg-slate-950/90 border border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-4 max-w-4xl mx-auto shadow-sm">
+          <Reveal
+            variant="fadeInUp"
+            delay={100}
+            className="card mx-auto mt-12 flex max-w-4xl flex-col items-center justify-between gap-4 p-6 sm:flex-row"
+          >
             <div className="flex items-center gap-4">
-              <div className="w-12 h-12 rounded-full bg-linear-to-tr from-blue-600 to-indigo-600 flex items-center justify-center text-white font-bold text-lg shrink-0 shadow-md">
+              <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-primary font-bold text-primary-foreground">
                 PK
-              </div>
+              </span>
               <div>
-                <p className="text-sm font-bold text-slate-900 dark:text-white">
-                  {COMPANY_INFO.proprietor}
-                </p>
-                <p className="text-xs text-slate-500 dark:text-slate-400">
-                  Proprietor & Technology Lead — Thinkable Innovations
+                <p className="text-sm font-bold text-foreground">{COMPANY_INFO.proprietor}</p>
+                <p className="text-xs text-muted">
+                  Proprietor &amp; Technology Lead — Thinkable Innovations
                 </p>
               </div>
             </div>
-            <p className="text-xs text-slate-600 dark:text-slate-300 italic sm:text-right max-w-md">
-              &ldquo;We treat your business with the care of a trusted in-house team. No junior sales reps, no hidden handoffs.&rdquo;
+            <p className="max-w-md text-sm text-muted sm:text-right">
+              &ldquo;We treat your business with the care of a trusted in-house team. No junior sales
+              reps, no hidden handoffs.&rdquo;
             </p>
-          </div>
-
+          </Reveal>
         </div>
       </section>
 
-      {/* Our 7-Step Process: From Idea to Implementation */}
-      {/* <section id="process-section" className="py-24 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 transition-colors">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          
-          <div className="max-w-3xl mx-auto text-center space-y-4 mb-16">
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-50 dark:bg-blue-500/10 border border-blue-200 dark:border-blue-500/20 text-xs font-semibold text-blue-600 dark:text-blue-400">
-              <span>Structured Execution</span>
-            </div>
-            <h2 className="text-3xl sm:text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight">
-              From Idea to Implementation
-            </h2>
-            <p className="text-base sm:text-lg text-slate-600 dark:text-slate-300">
-              A transparent, battle-tested 7-step engineering methodology that eliminates uncertainty and ensures predictable milestones.
-            </p>
-          </div>
+      <section id="process-section" className="border-b border-border py-20 md:py-24">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <SectionHeader
+            eyebrow="Structured Execution"
+            title="From Idea to Implementation"
+            description="A transparent, battle-tested 7-step engineering methodology that eliminates uncertainty and ensures predictable milestones."
+            className="mb-16"
+          />
 
-          
-          <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2 mb-8">
-            {PROCESS_STEPS.map((step, idx) => (
-              <button
+          <Stagger as="ol" className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4" step={70}>
+            {PROCESS_STEPS.map((step, index) => (
+              <Reveal
                 key={step.step}
-                onClick={() => setActiveStep(idx)}
-                className={`p-3 rounded-xl text-left border transition-all ${
-                  activeStep === idx
-                    ? 'bg-blue-600 text-white border-blue-500 shadow-md shadow-blue-600/30'
-                    : 'bg-white dark:bg-slate-900/60 border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-900 shadow-2xs'
+                as="li"
+                className={`card card-hover p-5 ${
+                  index === PROCESS_STEPS.length - 1 ? 'lg:col-span-2' : ''
                 }`}
               >
-                <span className={`text-[10px] font-mono block ${activeStep === idx ? 'text-blue-200' : 'text-slate-400 dark:text-slate-500'}`}>
-                  STEP {step.step}
-                </span>
-                <span className="text-xs font-bold block truncate mt-0.5">
-                  {step.title}
-                </span>
-              </button>
-            ))}
-          </div>
-
-        
-          <div className="rounded-3xl bg-white dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800 p-8 sm:p-10 shadow-2xl shadow-slate-200/50 dark:shadow-2xl relative overflow-hidden">
-            <div className="grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
-              <div className="md:col-span-8 space-y-4">
-                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-blue-50 dark:bg-blue-500/10 text-blue-600 dark:text-blue-400 text-xs font-mono font-semibold">
-                  Phase {PROCESS_STEPS[activeStep].step} of 07
-                </div>
-
-                <h3 className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white">
-                  {PROCESS_STEPS[activeStep].title} — <span className="text-blue-600 dark:text-blue-400 font-semibold">{PROCESS_STEPS[activeStep].subtitle}</span>
-                </h3>
-
-                <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed">
-                  {PROCESS_STEPS[activeStep].desc}
-                </p>
-
-                <div className="pt-2 flex items-center gap-4 text-xs text-slate-500 dark:text-slate-400">
-                  <span className="flex items-center gap-1.5 text-emerald-600 dark:text-emerald-400 font-medium">
-                    <CheckCircle2 className="w-4 h-4" />
-                    Verified Deliverables
+                <div className="mb-3 flex items-center justify-between">
+                  <span className="font-mono text-xs font-semibold uppercase text-muted">
+                    Step {step.step}
                   </span>
-                  <span>•</span>
-                  <span>Weekly Progress Sync</span>
-                  <span>•</span>
-                  <span>Zero Guesswork</span>
+                  <span className="h-2 w-2 rounded-full bg-foreground" aria-hidden="true" />
                 </div>
-              </div>
+                <h3 className="text-base font-bold text-foreground">{step.title}</h3>
+                <p className="mt-0.5 text-xs font-semibold text-muted">{step.subtitle}</p>
+                <p className="mt-2 text-sm leading-relaxed text-muted">{step.desc}</p>
+              </Reveal>
+            ))}
+          </Stagger>
 
-              <div className="md:col-span-4 flex flex-col justify-center items-center md:items-end gap-3">
-                <button
-                  onClick={onStartProject}
-                  className="w-full sm:w-auto px-6 py-3.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-semibold text-xs sm:text-sm shadow-md transition-all flex items-center justify-center gap-2"
-                >
-                  <span>Initiate Step 01</span>
-                  <ArrowRight className="w-4 h-4" />
-                </button>
-                <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                  No commitment required for initial discovery call.
-                </p>
-              </div>
+          <Reveal
+            variant="fadeIn"
+            className="mt-12 flex flex-col items-center justify-between gap-4 rounded-card border border-border bg-surface-muted p-6 sm:flex-row"
+          >
+            <div>
+              <p className="text-sm font-bold text-foreground">
+                Verified deliverables, weekly progress sync and zero guesswork.
+              </p>
+              <p className="mt-1 text-xs text-muted">
+                No commitment required for an initial discovery call.
+              </p>
             </div>
-          </div>
-
+            <Link
+              href="/quote?service=Custom%20Software"
+              className="btn-primary group shrink-0 text-sm"
+            >
+              <span>Initiate Step 01</span>
+              <ArrowRight
+                className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5"
+                aria-hidden="true"
+              />
+            </Link>
+          </Reveal>
         </div>
-      </section> */}
+      </section>
     </div>
   );
-};
+}

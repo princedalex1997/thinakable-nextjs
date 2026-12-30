@@ -1,93 +1,104 @@
-
 'use client';
 
 import React, {
   createContext,
+  useCallback,
   useContext,
-  useEffect,
-  useState,
+  useMemo,
+  useSyncExternalStore,
 } from 'react';
 
-type Theme = 'light' | 'dark';
+export type Theme = 'light' | 'dark';
+export const THEME_STORAGE_KEY = 'thinkable_theme';
 
-interface ThemeContextType {
+interface ThemeContextValue {
   theme: Theme;
   isDark: boolean;
   toggleTheme: () => void;
   setTheme: (theme: Theme) => void;
 }
 
-const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
+const ThemeContext = createContext<ThemeContextValue | undefined>(undefined);
+const listeners = new Set<() => void>();
+
+function emitChange() {
+  listeners.forEach((listener) => listener());
+}
+
+function getClientTheme(): Theme {
+  if (typeof document === 'undefined') return 'light';
+  return document.documentElement.classList.contains('dark') ? 'dark' : 'light';
+}
+
+function getServerTheme(): Theme {
+  return 'light';
+}
+
+function persistTheme(theme: Theme) {
+  try {
+    localStorage.setItem(THEME_STORAGE_KEY, theme);
+  } catch {
+    // Storage can be unavailable (private mode); the theme still applies for this session.
+  }
+}
+
+function applyTheme(theme: Theme, persist: boolean) {
+  const root = document.documentElement;
+  root.classList.toggle('dark', theme === 'dark');
+  root.style.colorScheme = theme;
+  if (persist) persistTheme(theme);
+  emitChange();
+}
+
+function subscribe(listener: () => void) {
+  listeners.add(listener);
+
+  const media = window.matchMedia('(prefers-color-scheme: dark)');
+  const handleSystemChange = () => {
+    let saved: string | null = null;
+    try {
+      saved = localStorage.getItem(THEME_STORAGE_KEY);
+    } catch {
+      // ignore storage errors
+    }
+    if (saved !== 'light' && saved !== 'dark') {
+      applyTheme(media.matches ? 'dark' : 'light', false);
+    }
+  };
+
+  media.addEventListener('change', handleSystemChange);
+
+  return () => {
+    listeners.delete(listener);
+    media.removeEventListener('change', handleSystemChange);
+  };
+}
 
 export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({
   children,
 }) => {
-  // Same initial value during server rendering and the first client render.
-  const [theme, setThemeState] = useState<Theme>('dark');
-  const [mounted, setMounted] = useState(false);
+  const theme = useSyncExternalStore(subscribe, getClientTheme, getServerTheme);
 
-  // Load the saved preference after hydration.
-  useEffect(() => {
-    let savedTheme: Theme = 'dark';
-
-    try {
-      const storedTheme = localStorage.getItem('thinkable_theme');
-
-      if (storedTheme === 'light' || storedTheme === 'dark') {
-        savedTheme = storedTheme;
-      }
-    } catch {
-      // localStorage may be unavailable; retain the default theme.
-    }
-
-    setThemeState(savedTheme);
-    setMounted(true);
+  const setTheme = useCallback((nextTheme: Theme) => {
+    applyTheme(nextTheme, true);
   }, []);
 
-  // Apply the theme and persist user changes.
-  useEffect(() => {
-    if (!mounted) return;
+  const toggleTheme = useCallback(() => {
+    applyTheme(getClientTheme() === 'dark' ? 'light' : 'dark', true);
+  }, []);
 
-    const root = document.documentElement;
-
-    root.classList.toggle('dark', theme === 'dark');
-    root.style.colorScheme = theme;
-
-    try {
-      localStorage.setItem('thinkable_theme', theme);
-    } catch {
-      // The theme still works for the current session.
-    }
-  }, [theme, mounted]);
-
-  const toggleTheme = () => {
-    setThemeState((prev) => (prev === 'dark' ? 'light' : 'dark'));
-  };
-
-  const setTheme = (newTheme: Theme) => {
-    setThemeState(newTheme);
-  };
-
-  return (
-    <ThemeContext.Provider
-      value={{
-        theme,
-        isDark: theme === 'dark',
-        toggleTheme,
-        setTheme,
-      }}
-    >
-      {children}
-    </ThemeContext.Provider>
+  const value = useMemo(
+    () => ({ theme, isDark: theme === 'dark', toggleTheme, setTheme }),
+    [theme, toggleTheme, setTheme],
   );
+
+  return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
 };
 
-export const useTheme = () => {
+export function useTheme() {
   const context = useContext(ThemeContext);
-
   if (!context) {
     throw new Error('useTheme must be used within a ThemeProvider');
   }
-
   return context;
-};
+}

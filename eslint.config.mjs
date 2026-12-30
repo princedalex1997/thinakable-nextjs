@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Local editor history snapshots are not application source.
+    ".history/**",
   ]),
 ]);
 

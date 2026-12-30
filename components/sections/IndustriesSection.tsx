@@ -1,152 +1,133 @@
-'use client';
-
 import React from 'react';
-import { motion } from 'motion/react';
-import { 
-  GraduationCap, 
-  Rocket, 
-  Building2, 
-  Bus, 
-  ShoppingBag, 
-  Cpu, 
-  ArrowRight,
-  CheckCircle2
-} from 'lucide-react';
-import { INDUSTRIES_LIST } from '@/data/siteData';
+import { IndustryItem } from '@/types';
+import { AppIcon } from '@/components/ui/AppIcon';
+import { CheckCircle2 } from 'lucide-react';
+import { SectionHeader } from '@/components/ui/SectionHeader';
+import { Reveal, Stagger } from '@/components/motion/Reveal';
 
-interface IndustriesSectionProps {
-  onConsultIndustry: (industryName: string) => void;
-  onExploreEducation: () => void;
-}
+const INDUSTRIES: IndustryItem[] = [
+  {
+    id: 'education',
+    name: 'Education',
+    tagline: 'Solutions for schools, colleges and universities',
+    description:
+      'We build ERP platforms, admissions management systems, and learning management tools tailored to educational institutions.',
+    icon: 'GraduationCap',
+    solutions: ['ERP Platforms', 'Admissions Management', 'Learning Management'],
+  },
+  {
+    id: 'startups',
+    name: 'Startups',
+    tagline: 'Minimum viable products and rapid growth systems',
+    description:
+      'We help startups build their initial product, validate market fit, and scale technology operations.',
+    icon: 'Smartphone',
+    solutions: ['MVP Development', 'Market Validation', 'Scalable Infrastructure'],
+  },
+  {
+    id: 'sme',
+    name: 'SMEs',
+    tagline: 'Digital transformation for growing businesses',
+    description:
+      'We help SMEs modernize operations with custom software, automation, and cloud solutions.',
+    icon: 'Layers',
+    solutions: ['Custom Software', 'Process Automation', 'Cloud Migration'],
+  },
+  {
+    id: 'logistics',
+    name: 'Logistics & Transportation',
+    tagline: 'Fleet tracking and route optimization systems',
+    description:
+      'We engineer GPS tracking, driver management, and logistics optimization systems for transport businesses.',
+    icon: 'Truck',
+    solutions: ['Fleet GPS Tracking', 'Route Optimization', 'Driver Management'],
+  },
+  {
+    id: 'retail',
+    name: 'Retail',
+    tagline: 'Point-of-sale and inventory management systems',
+    description:
+      'We build retail management systems, inventory tracking, and customer engagement platforms.',
+    icon: 'ShoppingBag',
+    solutions: ['POS Systems', 'Inventory Management', 'Customer Loyalty'],
+  },
+  {
+    id: 'financial',
+    name: 'Financial Services',
+    tagline: 'Compliance and workflow automation',
+    description:
+      'We build secure fintech platforms, compliance systems, and workflow automation for financial institutions.',
+    icon: 'Shield',
+    solutions: ['Secure Platforms', 'Compliance Automation', 'Workflow Tools'],
+  },
+];
 
-export const IndustriesSection: React.FC<IndustriesSectionProps> = ({ 
-  onConsultIndustry,
-  onExploreEducation 
-}) => {
-  const getIndustryIcon = (iconName: string) => {
-    switch (iconName) {
-      case 'GraduationCap': return <GraduationCap className="w-6 h-6 text-emerald-400" />;
-      case 'Rocket': return <Rocket className="w-6 h-6 text-blue-400" />;
-      case 'Building2': return <Building2 className="w-6 h-6 text-indigo-400" />;
-      case 'Bus': return <Bus className="w-6 h-6 text-amber-400" />;
-      case 'ShoppingBag': return <ShoppingBag className="w-6 h-6 text-rose-400" />;
-      case 'Cpu': return <Cpu className="w-6 h-6 text-cyan-400" />;
-      default: return <Building2 className="w-6 h-6 text-blue-400" />;
-    }
-  };
-
+export function IndustriesSection({
+  headingLevel = 'h2',
+  title,
+}: {
+  headingLevel?: 'h1' | 'h2';
+  title?: string;
+}) {
   return (
-    <section id="industries-section" className="py-24 bg-slate-100/60 dark:bg-slate-900/40 border-y border-slate-200 dark:border-slate-800/80 relative transition-colors">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        
-        {/* Section Header */}
-        <div className="max-w-3xl mx-auto text-center space-y-4 mb-16">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-50 dark:bg-blue-500/10 border border-blue-200 dark:border-blue-500/20 text-xs font-semibold text-blue-600 dark:text-blue-400">
-            <span>Industries We Serve</span>
-          </div>
-          <h2 className="text-3xl sm:text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight">
-            Solutions for Different Industries
-          </h2>
-          <p className="text-base sm:text-lg text-slate-600 dark:text-slate-300">
-            Whether running an educational campus, a logistics fleet, or a growing service firm, we engineer systems tailored to your operational realities.
-          </p>
-        </div>
+    <section
+      id="industries-section"
+      className="border-b border-border bg-surface-muted py-20 md:py-24"
+    >
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <SectionHeader
+          eyebrow="Industries We Serve"
+          title={title ?? 'Solutions for Different Industries'}
+          description="Whether running an educational campus, a logistics fleet, or a growing service firm, we engineer systems tailored to your operational realities."
+          headingLevel={headingLevel}
+          priority={headingLevel === 'h1'}
+          className="mb-16"
+        />
 
-        {/* Industry Cards Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {INDUSTRIES_LIST.map((ind, i) => (
-            <motion.div
-              key={ind.id}
-              initial={{ opacity: 0, y: 16 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.35, delay: i * 0.05 }}
-              className="rounded-2xl bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800/90 hover:border-blue-300 dark:hover:border-slate-700 p-6 flex flex-col justify-between transition-all duration-200 shadow-sm hover:shadow-xl hover:shadow-blue-500/5 dark:hover:shadow-blue-950/20 group"
+        <Stagger className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3" step={80}>
+          {INDUSTRIES.map((industry) => (
+            <Reveal
+              key={industry.id}
+              as="article"
+              className="card card-hover flex h-full flex-col justify-between p-6"
             >
               <div>
-                <div className="flex items-center justify-between mb-4">
-                  <div className="w-12 h-12 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex items-center justify-center group-hover:scale-105 transition-transform">
-                    {getIndustryIcon(ind.icon)}
-                  </div>
-                  {ind.id === 'education' && (
-                    <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-emerald-50 dark:bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-500/30">
-                      Primary Focus
-                    </span>
-                  )}
+                <div className="mb-4 flex items-center justify-between gap-3">
+                  <span className="flex h-12 w-12 items-center justify-center rounded-xl border border-border bg-surface-muted">
+                    <AppIcon name={industry.icon} className="h-6 w-6 text-foreground" />
+                  </span>
+                  <span className="rounded-full border border-border bg-background px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-foreground">
+                    {industry.name}
+                  </span>
                 </div>
 
-                <h3 className="text-lg font-bold text-slate-900 dark:text-white mb-1 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
-                  {ind.name}
-                </h3>
-                
-                <p className="text-xs font-semibold text-slate-500 dark:text-slate-400 mb-3">
-                  {ind.tagline}
-                </p>
+                <h3 className="mb-1 text-lg font-bold text-foreground">{industry.name}</h3>
+                <p className="mb-3 text-xs font-semibold text-muted">{industry.tagline}</p>
+                <p className="text-sm leading-relaxed text-muted">{industry.description}</p>
 
-                <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed mb-4">
-                  {ind.description}
-                </p>
-
-                {/* Sub solutions list */}
-                <div className="space-y-1.5 pt-3 border-t border-slate-100 dark:border-slate-800/80 mb-5">
-                  {ind.solutions.map((sol, idx) => (
-                    <div key={idx} className="flex items-center gap-1.5 text-xs text-slate-700 dark:text-slate-300">
-                      <CheckCircle2 className="w-3.5 h-3.5 text-blue-500 dark:text-blue-400 shrink-0" />
-                      <span className="truncate">{sol}</span>
+                <div className="mb-5 mt-4 space-y-1.5 border-t border-border pt-3">
+                  <p className="text-xs font-semibold uppercase tracking-wider text-muted">Solutions:</p>
+                  {industry.solutions.map((solution) => (
+                    <div
+                      key={solution}
+                      className="flex items-center gap-2 text-xs text-foreground"
+                    >
+                      <CheckCircle2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                      <span className="truncate">{solution}</span>
                     </div>
                   ))}
                 </div>
               </div>
 
-              <div className="pt-3 border-t border-slate-100 dark:border-slate-800/60 flex items-center justify-between">
-                {ind.id === 'education' ? (
-                  <button
-                    onClick={onExploreEducation}
-                    className="text-xs font-semibold text-emerald-600 dark:text-emerald-400 hover:text-emerald-700 dark:hover:text-emerald-300 flex items-center gap-1"
-                  >
-                    <span>Explore Education Focus</span>
-                    <ArrowRight className="w-3.5 h-3.5" />
-                  </button>
-                ) : (
-                  <button
-                    onClick={() => onConsultIndustry(ind.name)}
-                    className="text-xs font-semibold text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 flex items-center gap-1"
-                  >
-                    <span>Discuss Requirements</span>
-                    <ArrowRight className="w-3.5 h-3.5" />
-                  </button>
-                )}
-
-                <button
-                  onClick={() => onConsultIndustry(ind.name)}
-                  className="px-2.5 py-1 rounded bg-slate-100 dark:bg-slate-900 hover:bg-slate-200 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white text-[11px] font-medium border border-slate-200 dark:border-slate-800"
-                >
-                  Consult
-                </button>
+              <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-3">
+                <span className="inline-flex items-center gap-1 text-xs font-semibold text-foreground underline underline-offset-4">
+                  View Details
+                </span>
               </div>
-            </motion.div>
+            </Reveal>
           ))}
-        </div>
-
-        {/* Custom Business Requirements Feature Box from Specification */}
-        <div className="mt-12 p-8 rounded-3xl bg-linear-to-r from-blue-50 via-slate-50 to-blue-50 dark:from-slate-950 dark:via-slate-900 dark:to-slate-950 border border-slate-200 dark:border-slate-800 text-center sm:text-left flex flex-col sm:flex-row items-center justify-between gap-6 shadow-sm">
-          <div className="space-y-1.5 max-w-2xl">
-            <h4 className="text-xl font-bold text-slate-900 dark:text-white">
-              Have a unique workflow or business problem?
-            </h4>
-            <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300">
-              We can analyse your requirement, map your operational steps, and design a technology solution specifically for your organisation.
-            </p>
-          </div>
-          <button
-            onClick={() => onConsultIndustry('Custom Workflow Requirement')}
-            className="shrink-0 px-6 py-3 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-semibold text-xs sm:text-sm shadow-md transition-all hover:scale-105"
-          >
-            Analyse My Workflow
-          </button>
-        </div>
-
+        </Stagger>
       </div>
     </section>
   );
-};
+}

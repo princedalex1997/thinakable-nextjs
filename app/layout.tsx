@@ -1,12 +1,15 @@
 import './globals.css';
-import { ClientLayout } from '@/components/layout/ClientLayout';
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import { Plus_Jakarta_Sans, Space_Grotesk } from 'next/font/google';
+import { ThemeProvider } from '@/context/ThemeContext';
+import { Navbar } from '@/components/layout/Navbar';
+import { Footer } from '@/components/layout/Footer';
+import { WhatsAppFloatingButton } from '@/components/layout/WhatsAppFloatingButton';
+import { localBusinessJsonLd, SITE_NAME, SITE_OG_IMAGE, SITE_URL } from '@/lib/site';
 
 const plusJakartaSans = Plus_Jakarta_Sans({
   subsets: ['latin'],
-  weight: ['300', '400', '500', '600', '700', '800'],
-  style: ['normal', 'italic'],
+  weight: ['400', '500', '600', '700'],
   variable: '--font-plus-jakarta',
   display: 'swap',
 });
@@ -19,29 +22,16 @@ const spaceGrotesk = Space_Grotesk({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL('https://thinkableinnovations.com'),
+  metadataBase: new URL(SITE_URL),
   title: {
-    default: 'Software Development Company in Bangalore | Thinkable Innovations',
-    template: '%s | Thinkable Innovations',
+    default: `${SITE_NAME} — Software Development Company in Bangalore`,
+    template: `%s | ${SITE_NAME}`,
   },
   description:
-    'Thinkable Innovations is a Bangalore-based software development and digital solutions company offering custom software, web and mobile apps, AI solutions, ERP, cloud hosting, SEO and digital marketing services.',
-  keywords: [
-    'software development company bangalore',
-    'custom software development bangalore',
-    'web development bangalore',
-    'mobile app development bangalore',
-    'AI solutions bangalore',
-    'ERP development india',
-    'digital marketing bangalore',
-    'IT company bangalore',
-    'thinkable innovations',
-    'software company HAL road bangalore',
-    'custom web application bangalore',
-  ],
-  authors: [{ name: 'Thinkable Innovations', url: 'https://thinkableinnovations.com' }],
-  creator: 'Thinkable Innovations',
-  publisher: 'Thinkable Innovations',
+    'Thinkable Innovations is a Bangalore-based software development and digital solutions company offering custom software, web and mobile apps, AI solutions, ERP, cloud hosting, SEO, digital marketing and institutional printing services.',
+  authors: [{ name: SITE_NAME, url: SITE_URL }],
+  creator: SITE_NAME,
+  publisher: SITE_NAME,
   robots: {
     index: true,
     follow: true,
@@ -54,65 +44,33 @@ export const metadata: Metadata = {
   openGraph: {
     type: 'website',
     locale: 'en_IN',
-    url: 'https://thinkableinnovations.com',
-    siteName: 'Thinkable Innovations',
-    title: 'Software Development Company in Bangalore | Thinkable Innovations',
+    url: '/',
+    siteName: SITE_NAME,
+    title: `${SITE_NAME} — Software Development Company in Bangalore`,
     description:
-      'Thinkable Innovations — Bangalore software development company. Custom software, web & mobile apps, AI solutions, ERP, cloud hosting, SEO & digital marketing.',
-    images: [
-      {
-        url: '/og-image.jpg',
-        width: 1200,
-        height: 630,
-        alt: 'Thinkable Innovations — Software Development Company in Bangalore',
-      },
-    ],
+      'Custom software, web & mobile apps, AI solutions, ERP, cloud hosting, SEO and digital marketing from Bangalore.',
+    images: [SITE_OG_IMAGE],
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Software Development Company in Bangalore | Thinkable Innovations',
+    title: `${SITE_NAME} — Software Development Company in Bangalore`,
     description:
       'Custom software, web & mobile apps, AI, ERP, cloud hosting, SEO & digital marketing — Thinkable Innovations, Bangalore.',
-    images: ['/og-image.jpg'],
+    images: [SITE_OG_IMAGE.url],
   },
 };
 
-const jsonLd = {
-  '@context': 'https://schema.org',
-  '@type': 'LocalBusiness',
-  name: 'Thinkable Innovations',
-  description:
-    'Bangalore-based software development and digital solutions firm delivering custom web applications, mobile apps, AI-powered solutions, ERP platforms, hosting, SEO and digital marketing.',
-  url: 'https://thinkableinnovations.com',
-  telephone: '+919035744801',
-  email: 'thinkableinnovations@gmail.com',
-  address: {
-    '@type': 'PostalAddress',
-    streetAddress: 'SNS Arcade, HAL Road',
-    addressLocality: 'Bangalore',
-    addressRegion: 'Karnataka',
-    addressCountry: 'IN',
-  },
-  areaServed: ['Bangalore', 'Karnataka', 'India'],
-  knowsAbout: [
-    'Software Development',
-    'Web Development',
-    'Mobile App Development',
-    'AI Solutions',
-    'ERP Development',
-    'Digital Marketing',
-    'SEO',
-    'Cloud Hosting',
+export const viewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  colorScheme: 'light dark',
+  themeColor: [
+    { media: '(prefers-color-scheme: light)', color: '#ffffff' },
+    { media: '(prefers-color-scheme: dark)', color: '#000000' },
   ],
-  priceRange: '₹₹',
-  openingHours: 'Mo-Sa 09:00-18:00',
-  founder: {
-    '@type': 'Person',
-    name: 'Pradeep Kumar P.',
-    jobTitle: 'Proprietor & Lead',
-  },
-  sameAs: [],
 };
+
+const themeInitScript = `(function(){try{var key='thinkable_theme';var saved=localStorage.getItem(key);var mq=window.matchMedia?window.matchMedia('(prefers-color-scheme: dark)'):null;var isDark=saved==='dark'||(saved!=='light'&&mq&&mq.matches);var root=document.documentElement;root.classList.toggle('dark',isDark);root.style.colorScheme=isDark?'dark':'light';var reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;if(!reduce){root.classList.add('motion-ready');window.setTimeout(function(){if(!window.__motionHydrated)root.classList.remove('motion-ready');},2500);}}catch(e){}})();`;
 
 export default function RootLayout({
   children,
@@ -122,17 +80,29 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
-        <link rel="icon" href="/favicon.ico" />
+        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(localBusinessJsonLd).replace(/</g, '\\u003c'),
+          }}
         />
       </head>
       <body
-        className={`${plusJakartaSans.variable} ${spaceGrotesk.variable} font-sans antialiased`}
-        suppressHydrationWarning
+        id="top"
+        className={`${plusJakartaSans.variable} ${spaceGrotesk.variable} flex min-h-screen flex-col bg-background font-sans text-foreground antialiased`}
       >
-        <ClientLayout>{children}</ClientLayout>
+        <ThemeProvider>
+          <a href="#main-content" className="skip-link">
+            Skip to main content
+          </a>
+          <Navbar />
+          <main id="main-content" className="flex-1 pt-16 lg:pt-20">
+            {children}
+          </main>
+          <Footer />
+          <WhatsAppFloatingButton />
+        </ThemeProvider>
       </body>
     </html>
   );

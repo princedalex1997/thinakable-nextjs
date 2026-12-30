@@ -1,399 +1,595 @@
 'use client';
 
-import React, { useState } from 'react';
-import { motion } from 'motion/react';
-import { 
-  Phone, 
-  Mail, 
-  MapPin, 
-  Send, 
-  CheckCircle2, 
-  Clock, 
-  DollarSign, 
-  MessageSquare, 
+import React, { useId, useRef, useState } from 'react';
+import {
+  CheckCircle2,
   ExternalLink,
-  Sparkles,
-  Calculator
+  Mail,
+  MapPin,
+  MessageSquare,
+  Phone,
+  Send,
 } from 'lucide-react';
 import { COMPANY_INFO } from '@/data/siteData';
+import { SectionHeader } from '@/components/ui/SectionHeader';
+import { Reveal } from '@/components/motion/Reveal';
+import {
+  BUDGET_OPTIONS,
+  REQUIREMENT_OPTIONS,
+  TIMELINE_OPTIONS,
+  buildEmailEnquiryUrl,
+  buildWhatsAppEnquiryUrl,
+  hasErrors,
+  normalizeRequirementType,
+  validateEnquiry,
+  type EnquiryErrors,
+  type EnquiryFormData,
+} from '@/lib/enquiry';
 
 interface ContactAndQuoteSectionProps {
   initialService?: string;
   isQuoteMode?: boolean;
+  headingLevel?: 'h1' | 'h2';
+  title?: string;
+  description?: string;
 }
 
-export const ContactAndQuoteSection: React.FC<ContactAndQuoteSectionProps> = ({ 
+const FIELD_ORDER: Array<keyof EnquiryFormData> = [
+  'fullName',
+  'phone',
+  'email',
+  'requirementType',
+  'description',
+  'referenceUrl',
+];
+
+export function ContactAndQuoteSection({
   initialService = 'Custom Software',
-  isQuoteMode = false
-}) => {
-  const [formData, setFormData] = useState({
+  isQuoteMode = false,
+  headingLevel = 'h2',
+  title,
+  description = 'Have a software idea, business automation requirement, website project, AI concept or digital growth requirement? Tell us what you are looking to build.',
+}: ContactAndQuoteSectionProps) {
+  const idPrefix = useId();
+  const formRef = useRef<HTMLFormElement>(null);
+  const errorSummaryRef = useRef<HTMLDivElement>(null);
+
+  const normalizedInitial = normalizeRequirementType(initialService);
+  const initialServiceContext =
+    initialService && initialService !== normalizedInitial ? initialService : '';
+
+  const [formData, setFormData] = useState<EnquiryFormData>({
     fullName: '',
     company: '',
     phone: '',
     email: '',
-    requirementType: initialService,
+    requirementType: normalizedInitial,
     description: '',
-    budget: '₹50,000 – ₹1 Lakh',
-    timeline: 'Within 1 Month',
-    referenceUrl: ''
+    budget: BUDGET_OPTIONS[2],
+    timeline: TIMELINE_OPTIONS[1],
+    referenceUrl: '',
+    serviceContext: initialServiceContext,
   });
+  const [errors, setErrors] = useState<EnquiryErrors>({});
+  const [attempted, setAttempted] = useState(false);
+  const [prepared, setPrepared] = useState(false);
 
-  const [submitted, setSubmitted] = useState(false);
-  const [submitting, setSubmitting] = useState(false);
+  const fieldId = (field: keyof EnquiryFormData) => `${idPrefix}-${field}`;
+  const errorId = (field: keyof EnquiryFormData) => `${idPrefix}-${field}-error`;
 
-  const requirementOptions = [
-    'Website',
-    'Web Application',
-    'Mobile Application',
-    'Custom Software',
-    'ERP',
-    'CRM',
-    'AI Application',
-    'Hosting',
-    'SEO',
-    'Digital Marketing',
-    'Printing',
-    'Education Technology',
-    'Other'
-  ];
-
-  const budgetOptions = [
-    'Under ₹25,000',
-    '₹25,000 – ₹50,000',
-    '₹50,000 – ₹1 Lakh',
-    '₹1 Lakh – ₹5 Lakhs',
-    '₹5 Lakhs+',
-    'Not Sure'
-  ];
-
-  const timelineOptions = [
-    'Immediate',
-    'Within 1 Month',
-    '1–3 Months',
-    '3–6 Months',
-    'Flexible'
-  ];
-
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    setSubmitting(true);
-
-    // Simulate reliable dispatch
-    setTimeout(() => {
-      setSubmitting(false);
-      setSubmitted(true);
-    }, 600);
+  const updateField = <K extends keyof EnquiryFormData>(field: K, value: EnquiryFormData[K]) => {
+    setFormData((previous) => ({ ...previous, [field]: value }));
+    setErrors((previous) => {
+      if (!previous[field]) return previous;
+      const next = { ...previous };
+      delete next[field];
+      return next;
+    });
+    if (prepared) setPrepared(false);
   };
 
-  const generateWhatsAppUrl = () => {
-    const text = `Hello Thinkable Innovations,\nI am submitting a project requirement:\n\n*Name:* ${formData.fullName || 'Client'}\n*Company:* ${formData.company || 'Not specified'}\n*Phone:* ${formData.phone}\n*Email:* ${formData.email}\n*Requirement:* ${formData.requirementType}\n*Budget:* ${formData.budget}\n*Timeline:* ${formData.timeline}\n*Notes:* ${formData.description || 'Discuss scope'}`;
-    return `https://wa.me/${COMPANY_INFO.phoneClean.replace('+', '')}?text=${encodeURIComponent(text)}`;
+  const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    setAttempted(true);
+
+    const nextErrors = validateEnquiry(formData);
+    setErrors(nextErrors);
+
+    if (hasErrors(nextErrors)) {
+      setPrepared(false);
+      window.requestAnimationFrame(() => {
+        const firstInvalid = FIELD_ORDER.find((field) => nextErrors[field]);
+        errorSummaryRef.current?.focus();
+        if (firstInvalid) {
+          const element = document.getElementById(fieldId(firstInvalid));
+          element?.focus();
+        }
+      });
+      return;
+    }
+
+    // No backend is connected in this project. We prepare the enquiry and hand
+    // off to WhatsApp or the user's email client; we never claim it was sent.
+    setPrepared(true);
   };
+
+  const errorEntries = FIELD_ORDER.flatMap((field) =>
+    errors[field] ? [{ field, message: errors[field] as string }] : [],
+  );
+
+  const fieldClass = 'input-field';
 
   return (
-    <section id="contact-section" className="py-24 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 relative transition-colors">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        
-        {/* Header */}
-        <div className="max-w-3xl mx-auto text-center space-y-4 mb-16">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-50 dark:bg-blue-500/10 border border-blue-200 dark:border-blue-500/20 text-xs font-semibold text-blue-600 dark:text-blue-400">
-            <span>Direct Proprietor Access</span>
-          </div>
-          <h2 className="text-3xl sm:text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight">
-            {isQuoteMode ? 'Tell Us What You Want to Build' : "Let's Build Something Thinkable"}
-          </h2>
-          <p className="text-base sm:text-lg text-slate-600 dark:text-slate-300">
-            Have a software idea, business automation requirement, website project, AI concept or digital growth requirement? 
-            Tell us what you are looking to build.
-          </p>
-        </div>
+    <section id="contact-section" className="py-20 md:py-24">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <SectionHeader
+          eyebrow={isQuoteMode ? 'Request a Quote' : 'Direct Proprietor Access'}
+          title={
+            title ?? (isQuoteMode ? 'Tell Us What You Want to Build' : "Let's Build Something Thinkable")
+          }
+          description={description}
+          headingLevel={headingLevel}
+          priority={headingLevel === 'h1'}
+          className="mb-14"
+        />
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
-          
-          {/* Left Column: Direct Official Contact Reference */}
-          <div className="lg:col-span-5 space-y-6">
-            
-            <div className="p-8 rounded-3xl bg-white dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 space-y-6 shadow-xl shadow-slate-200/50 dark:shadow-xl">
+        <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12 lg:gap-10">
+          <div className="space-y-5 lg:col-span-5">
+            <Reveal className="card card-hover space-y-6 p-6 sm:p-8">
               <div>
-                <span className="text-[11px] font-bold text-blue-600 dark:text-blue-400 uppercase tracking-wider">
-                  Master Company Reference
-                </span>
-                <h3 className="text-2xl font-extrabold text-slate-900 dark:text-white mt-1">
-                  {COMPANY_INFO.name}
-                </h3>
-                <p className="text-xs text-slate-500 dark:text-slate-400 font-medium">
+                <span className="eyebrow">Master Company Reference</span>
+                <h3 className="mt-3 text-2xl font-bold text-foreground">{COMPANY_INFO.name}</h3>
+                <p className="mt-1 text-xs font-medium text-muted">
                   {COMPANY_INFO.businessType} • Bangalore
                 </p>
               </div>
 
-              <div className="space-y-4 pt-2 border-t border-slate-100 dark:border-slate-800">
-                
-                {/* Proprietor */}
-                <div className="flex items-start gap-3 text-sm">
-                  <div className="w-9 h-9 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 flex items-center justify-center shrink-0 mt-0.5">
-                    <span className="text-xs font-bold text-blue-600 dark:text-blue-400">PK</span>
-                  </div>
+              <dl className="space-y-4 border-t border-border pt-5">
+                <div className="flex items-start gap-3">
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-border bg-surface-muted text-xs font-bold text-foreground">
+                    PK
+                  </span>
                   <div>
-                    <p className="text-xs text-slate-500 dark:text-slate-400">Proprietor & Lead</p>
-                    <p className="text-sm font-semibold text-slate-900 dark:text-white">{COMPANY_INFO.proprietor}</p>
+                    <dt className="text-xs text-muted">Proprietor &amp; Lead</dt>
+                    <dd className="text-sm font-semibold text-foreground">
+                      {COMPANY_INFO.proprietor}
+                    </dd>
                   </div>
                 </div>
 
-                {/* Phone */}
-                <div className="flex items-start gap-3 text-sm">
-                  <div className="w-9 h-9 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 flex items-center justify-center shrink-0 mt-0.5">
-                    <Phone className="w-4 h-4 text-blue-600 dark:text-blue-400" />
-                  </div>
+                <div className="flex items-start gap-3">
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-border bg-surface-muted">
+                    <Phone className="h-4 w-4 text-foreground" aria-hidden="true" />
+                  </span>
                   <div>
-                    <p className="text-xs text-slate-500 dark:text-slate-400">Direct Phone</p>
-                    <a
-                      href={`tel:${COMPANY_INFO.phoneClean}`}
-                      className="text-sm font-semibold text-slate-900 dark:text-white hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
-                    >
-                      {COMPANY_INFO.phone}
-                    </a>
+                    <dt className="text-xs text-muted">Direct Phone</dt>
+                    <dd className="text-sm font-semibold text-foreground">
+                      <a
+                        href={`tel:${COMPANY_INFO.phoneClean}`}
+                        className="underline-offset-4 hover:underline"
+                      >
+                        {COMPANY_INFO.phone}
+                      </a>
+                    </dd>
                   </div>
                 </div>
 
-                {/* Email */}
-                <div className="flex items-start gap-3 text-sm">
-                  <div className="w-9 h-9 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 flex items-center justify-center shrink-0 mt-0.5">
-                    <Mail className="w-4 h-4 text-blue-600 dark:text-blue-400" />
-                  </div>
-                  <div>
-                    <p className="text-xs text-slate-500 dark:text-slate-400">Official Email</p>
-                    <a
-                      href={`mailto:${COMPANY_INFO.email}`}
-                      className="text-sm font-semibold text-slate-900 dark:text-white hover:text-blue-600 dark:hover:text-blue-400 transition-colors break-all"
-                    >
-                      {COMPANY_INFO.email}
-                    </a>
-                  </div>
-                </div>
-
-                {/* Location */}
-                <div className="flex items-start gap-3 text-sm">
-                  <div className="w-9 h-9 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 flex items-center justify-center shrink-0 mt-0.5">
-                    <MapPin className="w-4 h-4 text-blue-600 dark:text-blue-400" />
-                  </div>
-                  <div>
-                    <p className="text-xs text-slate-500 dark:text-slate-400">Office Location</p>
-                    <p className="text-sm font-semibold text-slate-900 dark:text-white">{COMPANY_INFO.location}</p>
+                <div className="flex items-start gap-3">
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-border bg-surface-muted">
+                    <Mail className="h-4 w-4 text-foreground" aria-hidden="true" />
+                  </span>
+                  <div className="min-w-0">
+                    <dt className="text-xs text-muted">Official Email</dt>
+                    <dd className="break-all text-sm font-semibold text-foreground">
+                      <a
+                        href={`mailto:${COMPANY_INFO.email}`}
+                        className="underline-offset-4 hover:underline"
+                      >
+                        {COMPANY_INFO.email}
+                      </a>
+                    </dd>
                   </div>
                 </div>
 
-              </div>
+                <div className="flex items-start gap-3">
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-border bg-surface-muted">
+                    <MapPin className="h-4 w-4 text-foreground" aria-hidden="true" />
+                  </span>
+                  <div>
+                    <dt className="text-xs text-muted">Office Location</dt>
+                    <dd className="text-sm font-semibold text-foreground">
+                      {COMPANY_INFO.location}
+                    </dd>
+                  </div>
+                </div>
+              </dl>
 
-              {/* Instant WhatsApp Card */}
-              <div className="pt-4 border-t border-slate-100 dark:border-slate-800">
+              <div className="border-t border-border pt-5">
                 <a
                   href={`https://wa.me/${COMPANY_INFO.phoneClean.replace('+', '')}?text=${encodeURIComponent('Hello Thinkable Innovations, I would like to discuss a requirement.')}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="w-full py-3 px-4 rounded-xl bg-emerald-50 dark:bg-emerald-600/20 hover:bg-emerald-100 dark:hover:bg-emerald-600/30 border border-emerald-200 dark:border-emerald-500/40 text-emerald-700 dark:text-emerald-300 font-semibold text-xs flex items-center justify-center gap-2 transition-colors"
+                  className="btn-secondary w-full text-xs"
                 >
-                  <MessageSquare className="w-4 h-4" />
-                  <span>Chat on WhatsApp (+91 90357 44801)</span>
+                  <MessageSquare className="h-4 w-4" aria-hidden="true" />
+                  <span>Chat on WhatsApp ({COMPANY_INFO.phone})</span>
                 </a>
               </div>
-            </div>
+            </Reveal>
 
-            {/* Turnaround Guarantee */}
-            <div className="p-5 rounded-2xl bg-slate-100/80 dark:bg-slate-900/40 border border-slate-200 dark:border-slate-800/80 text-xs text-slate-600 dark:text-slate-400 space-y-1.5 shadow-xs">
-              <p className="font-semibold text-slate-900 dark:text-slate-200">Fast Turnaround Promise</p>
-              <p>We review every proposal directly within 24 hours with transparent scoping and clear initial architectural feedback.</p>
-            </div>
-
+            <Reveal
+              variant="fadeInUp"
+              delay={120}
+              className="card space-y-1.5 p-5 text-xs text-muted"
+            >
+              <p className="font-semibold text-foreground">Fast Turnaround Promise</p>
+              <p>
+                We review every proposal directly within 24 hours with transparent scoping and clear
+                initial architectural feedback.
+              </p>
+            </Reveal>
           </div>
 
-          {/* Right Column: Interactive Contact / Request Quote Form */}
-          <div className="lg:col-span-7">
-            <div className="p-8 sm:p-10 rounded-3xl bg-white dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 shadow-2xl shadow-slate-200/50 dark:shadow-2xl relative">
-              
-              {submitted ? (
-                <div className="py-12 text-center space-y-4">
-                  <div className="w-16 h-16 rounded-full bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/20 flex items-center justify-center mx-auto text-emerald-600 dark:text-emerald-400">
-                    <CheckCircle2 className="w-8 h-8" />
-                  </div>
-                  <h3 className="text-2xl font-bold text-slate-900 dark:text-white">Requirement Received!</h3>
-                  <p className="text-sm text-slate-600 dark:text-slate-300 max-w-md mx-auto">
-                    Thank you, {formData.fullName}. Pradeep Kumar P. and the Thinkable Innovations team have received your details and will get back to you shortly.
-                  </p>
-
-                  <div className="pt-4 flex flex-col sm:flex-row items-center justify-center gap-3">
-                    <a
-                      href={generateWhatsAppUrl()}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs transition-colors flex items-center gap-2"
-                    >
-                      <span>Continue on WhatsApp Immediately</span>
-                      <ExternalLink className="w-3.5 h-3.5" />
-                    </a>
-                    <button
-                      onClick={() => setSubmitted(false)}
-                      className="px-5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 text-xs font-semibold transition-colors"
-                    >
-                      Submit Another Requirement
-                    </button>
+          <Reveal
+            variant="fadeInUp"
+            delay={160}
+            className="card p-6 sm:p-8 lg:col-span-7"
+          >
+            {prepared ? (
+              <div className="feedback-enter space-y-6">
+                <div className="flex items-start gap-3 border-b border-border pb-5">
+                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-border bg-surface-muted">
+                    <CheckCircle2 className="h-5 w-5 text-foreground" aria-hidden="true" />
+                  </span>
+                  <div>
+                    <h3 className="text-xl font-bold text-foreground">
+                      Your enquiry is ready to send
+                    </h3>
+                    <p className="mt-1 text-sm leading-relaxed text-muted">
+                      This website does not store or transmit your details. Choose WhatsApp or
+                      Email below to open a pre-filled draft — your enquiry is sent only when you
+                      press send inside that app.
+                    </p>
                   </div>
                 </div>
-              ) : (
-                <form onSubmit={handleSubmit} className="space-y-5">
-                  <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
-                    <h3 className="text-lg font-bold text-slate-900 dark:text-white">
-                      Tell Us About Your Requirement
-                    </h3>
-                    <span className="text-[11px] text-slate-500 dark:text-slate-400">* Required Fields</span>
-                  </div>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div>
-                      <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
-                        Full Name*
-                      </label>
-                      <input
-                        type="text"
-                        required
-                        placeholder="e.g. Ramesh Sharma"
-                        value={formData.fullName}
-                        onChange={e => setFormData({ ...formData, fullName: e.target.value })}
-                        className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-xs text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-600 focus:outline-none focus:border-blue-500 transition-colors"
-                      />
-                    </div>
-
-                    <div>
-                      <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
-                        Company / Institution
-                      </label>
-                      <input
-                        type="text"
-                        placeholder="e.g. Apex High School / Tech Pvt Ltd"
-                        value={formData.company}
-                        onChange={e => setFormData({ ...formData, company: e.target.value })}
-                        className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-xs text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-600 focus:outline-none focus:border-blue-500 transition-colors"
-                      />
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div>
-                      <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
-                        Phone Number*
-                      </label>
-                      <input
-                        type="tel"
-                        required
-                        placeholder="+91 98765 43210"
-                        value={formData.phone}
-                        onChange={e => setFormData({ ...formData, phone: e.target.value })}
-                        className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-xs text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-600 focus:outline-none focus:border-blue-500 transition-colors"
-                      />
-                    </div>
-
-                    <div>
-                      <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
-                        Email Address*
-                      </label>
-                      <input
-                        type="email"
-                        required
-                        placeholder="name@company.com"
-                        value={formData.email}
-                        onChange={e => setFormData({ ...formData, email: e.target.value })}
-                        className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-xs text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-600 focus:outline-none focus:border-blue-500 transition-colors"
-                      />
-                    </div>
-                  </div>
-
-                  {/* What do you need? */}
+                <dl className="grid grid-cols-1 gap-3 rounded-xl border border-border bg-surface-muted p-4 text-sm sm:grid-cols-2">
                   <div>
-                    <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
-                      What do you need?*
+                    <dt className="text-xs text-muted">Name</dt>
+                    <dd className="font-medium text-foreground">{formData.fullName}</dd>
+                  </div>
+                  <div>
+                    <dt className="text-xs text-muted">Requirement</dt>
+                    <dd className="font-medium text-foreground">{formData.requirementType}</dd>
+                  </div>
+                  <div>
+                    <dt className="text-xs text-muted">Phone</dt>
+                    <dd className="font-medium text-foreground">{formData.phone}</dd>
+                  </div>
+                  <div>
+                    <dt className="text-xs text-muted">Email</dt>
+                    <dd className="break-all font-medium text-foreground">{formData.email}</dd>
+                  </div>
+                  <div className="sm:col-span-2">
+                    <dt className="text-xs text-muted">Details</dt>
+                    <dd className="whitespace-pre-wrap font-medium text-foreground">
+                      {formData.description}
+                    </dd>
+                  </div>
+                </dl>
+
+                <div className="flex flex-col gap-3 sm:flex-row">
+                  <a
+                    href={buildWhatsAppEnquiryUrl(formData)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="btn-primary flex-1 text-sm"
+                  >
+                    <span>Continue on WhatsApp</span>
+                    <ExternalLink className="h-4 w-4" aria-hidden="true" />
+                  </a>
+                  <a href={buildEmailEnquiryUrl(formData)} className="btn-secondary flex-1 text-sm">
+                    <Mail className="h-4 w-4" aria-hidden="true" />
+                    <span>Open Email Draft</span>
+                  </a>
+                </div>
+
+                <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
+                  <p className="text-xs text-muted">
+                    Nothing has been sent yet. Use either option above to complete your enquiry.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => setPrepared(false)}
+                    className="btn-ghost text-xs"
+                  >
+                    Edit details
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <form ref={formRef} onSubmit={handleSubmit} noValidate className="feedback-enter space-y-5">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-4">
+                  <h3 className="text-lg font-bold text-foreground">
+                    Tell Us About Your Requirement
+                  </h3>
+                  <span className="text-xs text-muted">* Required fields</span>
+                </div>
+
+                {attempted && errorEntries.length > 0 && (
+                  <div
+                    ref={errorSummaryRef}
+                    tabIndex={-1}
+                    role="alert"
+                    className="feedback-enter rounded-xl border-2 border-foreground bg-surface-muted p-4 text-sm"
+                  >
+                    <p className="font-semibold text-foreground">
+                      Please fix {errorEntries.length}{' '}
+                      {errorEntries.length === 1 ? 'field' : 'fields'} before continuing:
+                    </p>
+                    <ul className="mt-2 list-disc space-y-1 pl-5 text-xs text-foreground">
+                      {errorEntries.map(({ field, message }) => (
+                        <li key={field}>{message}</li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+
+                {formData.serviceContext && (
+                  <p className="rounded-xl border border-border bg-surface-muted p-3 text-xs text-muted">
+                    Selected service context:{' '}
+                    <span className="font-semibold text-foreground">
+                      {formData.serviceContext}
+                    </span>
+                    . We will include this context in your enquiry message.
+                  </p>
+                )}
+
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  <div>
+                    <label htmlFor={fieldId('fullName')} className="label-field">
+                      Full Name <span aria-hidden="true">*</span>
+                    </label>
+                    <input
+                      id={fieldId('fullName')}
+                      name="fullName"
+                      type="text"
+                      autoComplete="name"
+                      required
+                      aria-required="true"
+                      aria-invalid={errors.fullName ? 'true' : undefined}
+                      aria-describedby={errors.fullName ? errorId('fullName') : undefined}
+                      placeholder="e. g. Ramesh Sharma"
+                      value={formData.fullName}
+                      onChange={(event) => updateField('fullName', event.target.value)}
+                      className={fieldClass}
+                    />
+                    {errors.fullName && (
+                      <p
+                        id={errorId('fullName')}
+                        className="field-error-enter mt-1.5 text-xs font-medium text-foreground"
+                      >
+                        Error: {errors.fullName}
+                      </p>
+                    )}
+                  </div>
+
+                  <div>
+                    <label htmlFor={fieldId('company')} className="label-field">
+                      Company / Institution
+                    </label>
+                    <input
+                      id={fieldId('company')}
+                      name="company"
+                      type="text"
+                      autoComplete="organization"
+                      placeholder="e.g. Apex High School / Tech Pvt Ltd"
+                      value={formData.company}
+                      onChange={(event) => updateField('company', event.target.value)}
+                      className={fieldClass}
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  <div>
+                    <label htmlFor={fieldId('phone')} className="label-field">
+                      Phone Number <span aria-hidden="true">*</span>
+                    </label>
+                    <input
+                      id={fieldId('phone')}
+                      name="phone"
+                      type="tel"
+                      inputMode="tel"
+                      autoComplete="tel"
+                      required
+                      aria-required="true"
+                      aria-invalid={errors.phone ? 'true' : undefined}
+                      aria-describedby={errors.phone ? errorId('phone') : undefined}
+                      placeholder="+91 98765 43210"
+                      value={formData.phone}
+                      onChange={(event) => updateField('phone', event.target.value)}
+                      className={fieldClass}
+                    />
+                    {errors.phone && (
+                      <p
+                        id={errorId('phone')}
+                        className="field-error-enter mt-1.5 text-xs font-medium text-foreground"
+                        >
+                        Error: {errors.phone}
+                      </p>
+                    )}
+                  </div>
+
+                  <div>
+                    <label htmlFor={fieldId('email')} className="label-field">
+                      Email Address <span aria-hidden="true">*</span>
+                    </label>
+                    <input
+                      id={fieldId('email')}
+                      name="email"
+                      type="email"
+                      autoComplete="email"
+                      required
+                      aria-required="true"
+                      aria-invalid={errors.email ? 'true' : undefined}
+                      aria-describedby={errors.email ? errorId('email') : undefined}
+                      placeholder="name@company.com"
+                      value={formData.email}
+                      onChange={(event) => updateField('email', event.target.value)}
+                      className={fieldClass}
+                    />
+                    {errors.email && (
+                      <p
+                        id={errorId('email')}
+                        className="field-error-enter mt-1.5 text-xs font-medium text-foreground"
+                        >
+                        Error: {errors.email}
+                      </p>
+                    )}
+                  </div>
+                </div>
+
+                <div>
+                  <label htmlFor={fieldId('requirementType')} className="label-field">
+                    What do you need? <span aria-hidden="true">*</span>
+                  </label>
+                  <select
+                    id={fieldId('requirementType')}
+                    name="requirementType"
+                    required
+                    aria-required="true"
+                    aria-invalid={errors.requirementType ? 'true' : undefined}
+                    aria-describedby={errors.requirementType ? errorId('requirementType') : undefined}
+                    value={formData.requirementType}
+                    onChange={(event) => updateField('requirementType', event.target.value)}
+                    className={fieldClass}
+                  >
+                    {REQUIREMENT_OPTIONS.map((option) => (
+                      <option key={option} value={option}>
+                        {option}
+                      </option>
+                    ))}
+                  </select>
+                  {errors.requirementType && (
+                    <p
+                      id={errorId('requirementType')}
+                      className="field-error-enter mt-1.5 text-xs font-medium text-foreground"
+                    >
+                      Error: {errors.requirementType}
+                    </p>
+                  )}
+                </div>
+
+                <div>
+                  <label htmlFor={fieldId('description')} className="label-field">
+                    Tell us about your requirement <span aria-hidden="true">*</span>
+                  </label>
+                  <textarea
+                    id={fieldId('description')}
+                    name="description"
+                    rows={4}
+                    required
+                    aria-required="true"
+                    aria-invalid={errors.description ? 'true' : undefined}
+                    aria-describedby={errors.description ? errorId('description') : undefined}
+                    placeholder="Describe the problem you are looking to solve, your current manual processes, or specific desired features..."
+                    value={formData.description}
+                    onChange={(event) => updateField('description', event.target.value)}
+                    className={`${fieldClass} resize-y`}
+                  />
+                  {errors.description && (
+                    <p
+                      id={errorId('description')}
+                      className="field-error-enter mt-1.5 text-xs font-medium text-foreground"
+                    >
+                      Error: {errors.description}
+                    </p>
+                  )}
+                </div>
+
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  <div>
+                    <label htmlFor={fieldId('budget')} className="label-field">
+                      Estimated Budget
                     </label>
                     <select
-                      value={formData.requirementType}
-                      onChange={e => setFormData({ ...formData, requirementType: e.target.value })}
-                      className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-blue-500 transition-colors"
+                      id={fieldId('budget')}
+                      name="budget"
+                      value={formData.budget}
+                      onChange={(event) => updateField('budget', event.target.value)}
+                      className={fieldClass}
                     >
-                      {requirementOptions.map(opt => (
-                        <option key={opt} value={opt} className="bg-white dark:bg-slate-900 text-slate-900 dark:text-white">
-                          {opt}
+                      {BUDGET_OPTIONS.map((option) => (
+                        <option key={option} value={option}>
+                          {option}
                         </option>
                       ))}
                     </select>
                   </div>
 
-                  {/* Tell us about your requirement */}
                   <div>
-                    <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
-                      Tell us about your requirement*
+                    <label htmlFor={fieldId('timeline')} className="label-field">
+                      Expected Timeline
                     </label>
-                    <textarea
-                      required
-                      rows={3}
-                      placeholder="Describe the problem you are looking to solve, your current manual processes, or specific desired features..."
-                      value={formData.description}
-                      onChange={e => setFormData({ ...formData, description: e.target.value })}
-                      className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-xs text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-600 focus:outline-none focus:border-blue-500 transition-colors resize-none"
-                    />
-                  </div>
-
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div>
-                      <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
-                        Estimated Budget
-                      </label>
-                      <select
-                        value={formData.budget}
-                        onChange={e => setFormData({ ...formData, budget: e.target.value })}
-                        className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-blue-500 transition-colors"
-                      >
-                        {budgetOptions.map(b => (
-                          <option key={b} value={b} className="bg-white dark:bg-slate-900 text-slate-900 dark:text-white">
-                            {b}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
-
-                    <div>
-                      <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
-                        Expected Timeline
-                      </label>
-                      <select
-                        value={formData.timeline}
-                        onChange={e => setFormData({ ...formData, timeline: e.target.value })}
-                        className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-blue-500 transition-colors"
-                      >
-                        {timelineOptions.map(t => (
-                          <option key={t} value={t} className="bg-white dark:bg-slate-900 text-slate-900 dark:text-white">
-                            {t}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
-                  </div>
-
-                  <div className="pt-3">
-                    <button
-                      type="submit"
-                      disabled={submitting}
-                      className="w-full py-3.5 rounded-xl bg-linear-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-semibold text-xs sm:text-sm shadow-lg shadow-blue-600/30 flex items-center justify-center gap-2 transition-all"
+                    <select
+                      id={fieldId('timeline')}
+                      name="timeline"
+                      value={formData.timeline}
+                      onChange={(event) => updateField('timeline', event.target.value)}
+                      className={fieldClass}
                     >
-                      <Send className="w-4 h-4" />
-                      <span>{submitting ? 'Sending Request...' : 'Send Enquiry & Request Quote'}</span>
-                    </button>
+                      {TIMELINE_OPTIONS.map((option) => (
+                        <option key={option} value={option}>
+                          {option}
+                        </option>
+                      ))}
+                    </select>
                   </div>
-                </form>
-              )}
+                </div>
 
-            </div>
-          </div>
+                <div>
+                  <label htmlFor={fieldId('referenceUrl')} className="label-field">
+                    Reference URL <span className="font-normal text-muted">(optional)</span>
+                  </label>
+                  <input
+                    id={fieldId('referenceUrl')}
+                    name="referenceUrl"
+                    type="url"
+                    inputMode="url"
+                    autoComplete="url"
+                    aria-invalid={errors.referenceUrl ? 'true' : undefined}
+                    aria-describedby={errors.referenceUrl ? errorId('referenceUrl') : undefined}
+                    placeholder="https://example.com"
+                    value={formData.referenceUrl}
+                    onChange={(event) => updateField('referenceUrl', event.target.value)}
+                    className={fieldClass}
+                  />
+                  {errors.referenceUrl && (
+                    <p
+                      id={errorId('referenceUrl')}
+                      className="field-error-enter mt-1.5 text-xs font-medium text-foreground"
+                    >
+                      Error: {errors.referenceUrl}
+                    </p>
+                  )}
+                </div>
 
+                <div className="border-t border-border pt-5">
+                  <button type="submit" className="btn-primary w-full text-sm">
+                    <Send className="h-4 w-4" aria-hidden="true" />
+                    <span>Prepare Enquiry</span>
+                  </button>
+                  <p className="mt-3 text-center text-xs text-muted">
+                    We will show WhatsApp and Email options with your message pre-filled. Nothing
+                    is sent until you confirm in WhatsApp or your email app.
+                  </p>
+                </div>
+              </form>
+            )}
+          </Reveal>
         </div>
-
       </div>
     </section>
   );
-};
+}

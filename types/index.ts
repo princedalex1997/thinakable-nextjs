@@ -10,7 +10,8 @@ export interface ServiceItem {
   solutions: string[];
   ctaText: string;
   badge?: string;
-  image?:string
+  image?: string;
+  imageAlt?: string;
 }
 
 export interface ProductItem {
@@ -33,7 +34,6 @@ export interface IndustryItem {
   description: string;
   icon: string;
   solutions: string[];
-  color: string;
 }
 
 export interface PortfolioItem {
@@ -64,16 +64,4 @@ export interface FaqItem {
   question: string;
   answer: string;
   category?: string;
-}
-
-export interface QuoteFormData {
-  fullName: string;
-  company: string;
-  phone: string;
-  email: string;
-  serviceType: string;
-  description: string;
-  estimatedBudget: string;
-  expectedTimeline: string;
-  referenceUrl?: string;
 }

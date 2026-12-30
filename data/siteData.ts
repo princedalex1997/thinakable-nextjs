@@ -6,20 +6,11 @@ import {
   InsightItem,
   FaqItem,
 } from "../types";
-import img1 from "../assests/test.png";
-import img2 from "../assests/test.png";
-import img3 from "../assests/test.png";
-import img4 from "../assests/test.png";
-import img5 from "../assests/test.png";
-import img6 from "../assests/test.png";
-import img7 from "../assests/test.png";
-import img8 from "../assests/test.png";
 
 export const COMPANY_INFO = {
   name: "Thinkable Innovations",
   businessType: "Proprietorship Firm",
   proprietor: "Pradeep Kumar P.",
-  image: img1,
   location: "SNS Arcade, HAL Road, Bangalore, Karnataka, India",
   phone: "+91 90357 44801",
   phoneClean: "+919035744801",
@@ -40,7 +31,8 @@ export const CORE_SERVICES: ServiceItem[] = [
     id: "custom-software-development",
     title: "Custom Software Development",
     tagline: "Software built precisely around your workflows and operations",
-    image:img1.src,
+    image: "/images/services/custom-software-development.webp",
+    imageAlt: "Custom software development illustration",
     description:
       "Your business has its own processes, challenges and workflows. Generic software may not always fit. We develop custom software applications designed specifically around your requirements, converting manual processes, spreadsheets and disconnected systems into centralised digital applications.",
     icon: "Code2",
@@ -65,7 +57,8 @@ export const CORE_SERVICES: ServiceItem[] = [
     id: "web-development",
     title: "Web Development",
     tagline: "Modern, high-performance web platforms and digital portals",
-     image:img2.src,
+     image: "/images/services/web-development.webp",
+    imageAlt: "Web development illustration",
     description:
       "We design and develop modern, responsive and scalable websites and web applications for businesses, institutions and startups, engineered for fast load speeds, seamless responsiveness, and high conversion.",
     icon: "Globe",
@@ -87,7 +80,8 @@ export const CORE_SERVICES: ServiceItem[] = [
   {
     id: "mobile-app-development",
     title: "Mobile App Development",
-     image:img3.src,
+     image: "/images/services/mobile-app-development.webp",
+    imageAlt: "Mobile app development illustration",
     tagline:
       "Native and cross-platform apps for customers, field teams and staff",
     description:
@@ -109,7 +103,8 @@ export const CORE_SERVICES: ServiceItem[] = [
   {
     id: "ai-solutions",
     title: "AI Solutions & Intelligent Applications",
-     image:img4.src,
+     image: "/images/services/ai-solutions.webp",
+    imageAlt: "AI solutions illustration",
     tagline: "Practical AI and automated workflows built for real ROI",
     description:
       "Artificial intelligence can help businesses automate repetitive work, improve customer interactions and make better use of their information. We build practical AI-powered applications based on real business use cases.",
@@ -133,7 +128,8 @@ export const CORE_SERVICES: ServiceItem[] = [
   {
     id: "erp-development",
     title: "ERP & Business Applications",
-     image:img5.src,
+     image: "/images/services/erp-development.webp",
+    imageAlt: "ERP platform illustration",
     tagline: "One unified system connecting finance, HR, inventory and sales",
     description:
       "An ERP should work around your business, not the other way around. We design and develop modular business management systems covering the exact workflows and functions that matter to your organisation.",
@@ -156,7 +152,8 @@ export const CORE_SERVICES: ServiceItem[] = [
   {
     id: "seo-digital-marketing",
     title: "SEO & Digital Marketing",
-     image:img6.src,
+     image: "/images/services/seo-digital-marketing.webp",
+    imageAlt: "SEO and digital marketing illustration",
     tagline: "Search visibility, targeted paid acquisition and lead generation",
     description:
       "A great website needs to be discoverable. We help businesses build their digital presence, generate qualified leads and connect with customers through technical SEO, on-page optimisation, content strategy and targeted campaigns.",
@@ -179,7 +176,8 @@ export const CORE_SERVICES: ServiceItem[] = [
   {
     id: "hosting-cloud",
     title: "Hosting & Cloud Solutions",
-     image:img7.src,
+     image: "/images/services/hosting-cloud.webp",
+    imageAlt: "Hosting and cloud infrastructure illustration",
     tagline:
       "Secure, high-availability cloud infrastructure and 24/7 reliability",
     description:
@@ -203,7 +201,8 @@ export const CORE_SERVICES: ServiceItem[] = [
   {
     id: "printing-solutions",
     title: "Specialized Printing Solutions",
-     image:img8.src,
+     image: "/images/services/printing-solutions.webp",
+    imageAlt: "Institutional printing illustration",
     tagline:
       "Student ID cards, certificates, reports and institutional materials",
     description:
@@ -345,7 +344,6 @@ export const INDUSTRIES_LIST: IndustryItem[] = [
     description:
       "Comprehensive digital ecosystems connecting students, parents, faculty and administration through specialized ERP, portals and institutional printing.",
     icon: "GraduationCap",
-    color: "emerald",
     solutions: [
       "Education ERP Systems",
       "Student Management & Admissions",
@@ -362,7 +360,6 @@ export const INDUSTRIES_LIST: IndustryItem[] = [
     description:
       "Agile MVP development, scalable web architectures, mobile apps and custom tech to rapidly validate product-market fit.",
     icon: "Rocket",
-    color: "blue",
     solutions: [
       "Rapid MVP Architecture",
       "Scalable Web & Mobile Apps",
@@ -378,7 +375,6 @@ export const INDUSTRIES_LIST: IndustryItem[] = [
     description:
       "Replacing manual spreadsheets and fragmented tools with tailored ERP, inventory tracking, workflow automation and customer portals.",
     icon: "Building2",
-    color: "indigo",
     solutions: [
       "Custom ERP & CRM Solutions",
       "Inventory & Order Processing",
@@ -394,7 +390,6 @@ export const INDUSTRIES_LIST: IndustryItem[] = [
     description:
       "Real-time vehicle tracking, route management, passenger safety verification, and operational logistics dispatch software.",
     icon: "Bus",
-    color: "amber",
     solutions: [
       "Fleet & Vehicle Management",
       "Live GPS Tracking & Geofencing",
@@ -410,7 +405,6 @@ export const INDUSTRIES_LIST: IndustryItem[] = [
     description:
       "Modern customer-facing websites, appointment booking engines, inventory sync, local search optimization and lead campaigns.",
     icon: "ShoppingBag",
-    color: "rose",
     solutions: [
       "E-Commerce & Digital Catalogs",
       "Online Booking & Appointments",
@@ -426,7 +420,6 @@ export const INDUSTRIES_LIST: IndustryItem[] = [
     description:
       "Have an unusual business workflow or proprietary problem? We analyze your exact operational steps and architect software tailored to fit.",
     icon: "Cpu",
-    color: "cyan",
     solutions: [
       "Deep Workflow Analysis & Blueprinting",
       "Custom Proprietary Logic Building",

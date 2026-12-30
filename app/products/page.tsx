@@ -1,31 +1,19 @@
-import type { Metadata } from 'next';
-import { ProductsPageClient } from '@/components/pages/ProductsPageClient';
+import { buildPageMetadata } from '@/lib/site';
+import { ProductsSection } from '@/components/sections/ProductsSection';
+import { EducationAndPrintingSection } from '@/components/sections/EducationAndPrintingSection';
 
-export const metadata: Metadata = {
-  title: 'Software Products & Platforms | Thinkable Innovations',
+export const metadata = buildPageMetadata({
+  title: 'Software Products & Platforms',
   description:
     'Education ERP, bus tracking system, business ERP and AI business solutions from Thinkable Innovations — software products designed for schools, colleges, SMEs and enterprises in India.',
-  keywords: [
-    'education ERP software india',
-    'school management system bangalore',
-    'college ERP system india',
-    'bus tracking software schools india',
-    'student bus tracking app india',
-    'business ERP software india',
-    'SME ERP platform india',
-    'AI business automation tools india',
-    'education technology software bangalore',
-    'school software company bangalore',
-  ],
-  alternates: { canonical: '/products' },
-  openGraph: {
-    title: 'Software Products for Education & Business | Thinkable Innovations',
-    description:
-      'Education ERP, real-time bus tracking, business ERP and AI automation tools built by Thinkable Innovations, Bangalore.',
-    url: '/products',
-  },
-};
+  path: '/products',
+});
 
 export default function ProductsPage() {
-  return <ProductsPageClient />;
+  return (
+    <>
+      <ProductsSection headingLevel="h1" title="Software Products & Platforms" />
+      <EducationAndPrintingSection />
+    </>
+  );
 }

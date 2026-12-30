@@ -1,138 +1,256 @@
 'use client';
 
 import React, { useState } from 'react';
-import { motion } from 'motion/react';
-import { 
-  ArrowRight, 
-  CheckCircle2, 
-  ExternalLink, 
-  Layers, 
-  TrendingUp, 
-  Cpu, 
-  Clock, 
-  Tag
-} from 'lucide-react';
-import { PORTFOLIO_PROJECTS } from '@/data/siteData';
-import { PortfolioItem } from '@/types';
+import { AppIcon } from '@/components/ui/AppIcon';
+import { SectionHeader } from '@/components/ui/SectionHeader';
+import { Reveal, Stagger } from '@/components/motion/Reveal';
+import { CountUp } from '@/components/motion/CountUp';
 
-interface PortfolioSectionProps {
-  onStartProject: () => void;
+interface PortfolioStatsItem {
+  label: string;
+  value: string;
 }
 
-export const PortfolioSection: React.FC<PortfolioSectionProps> = ({ onStartProject }) => {
-  const [activeIndustry, setActiveIndustry] = useState<string>('All');
-  const [selectedProject, setSelectedProject] = useState<PortfolioItem>(PORTFOLIO_PROJECTS[0]);
+interface PortfolioItem {
+  id: string;
+  title: string;
+  client: string;
+  industry: string;
+  requirement: string;
+  challenge: string;
+  solution: string;
+  keyFeatures: string[];
+  technologies: string[];
+  outcome: string;
+  stats?: PortfolioStatsItem[];
+  icon: string;
+}
 
-  const industries = ['All', 'Education', 'Travel & Transportation', 'Small & Medium Businesses', 'Professional Services'];
+const INDUSTRIES = [
+  'All',
+  'Education',
+  'Startups',
+  'SMEs',
+  'Logistics',
+  'Retail',
+  'Financial',
+];
 
-  const filteredProjects = activeIndustry === 'All'
-    ? PORTFOLIO_PROJECTS
-    : PORTFOLIO_PROJECTS.filter(p => p.industry === activeIndustry);
+const PROJECTS: PortfolioItem[] = [
+  {
+    id: 'education-erp',
+    title: 'Education ERP Platform',
+    client: 'Integrated Educational Academy',
+    industry: 'Education',
+    requirement: 'Manage admissions, attendance and fee collection digitally',
+    challenge: 'Manual processes were error-prone and time-consuming for staff',
+    solution: 'Built a comprehensive ERP with admissions module, attendance tracking, and fee management',
+    keyFeatures: ['Automated fee calculations', 'Real-time attendance', 'Parent portal'],
+    technologies: ['React', 'Node.js', 'PostgreSQL'],
+    outcome: '60% reduction in administrative overhead',
+    stats: [
+      { label: 'Students', value: '2,400+' },
+      { label: 'Courses', value: '45+' },
+    ],
+    icon: 'GraduationCap',
+  },
+  {
+    id: 'fleet-tracking',
+    title: 'GPS Fleet Tracking System',
+    client: 'Metro Logistics & School Fleet Consortium',
+    industry: 'Logistics',
+    requirement: 'Real-time vehicle tracking and route optimization',
+    challenge: 'Drivers were taking inefficient routes and fuel costs were rising',
+    solution: 'Developed a GPS tracking platform with route optimization and driver management',
+    keyFeatures: ['Live GPS tracking', 'Route optimization', 'Fuel monitoring'],
+    technologies: ['React Native', 'Go', 'MongoDB'],
+    outcome: '25% fuel cost reduction',
+    stats: [
+      { label: 'Vehicles', value: '85+' },
+      { label: 'Drivers', value: '120+' },
+    ],
+    icon: 'Bus',
+  },
+  {
+    id: 'ai-doc-processing',
+    title: 'AI Document Processing',
+    client: 'Industrial Components Manufacturer',
+    industry: 'Financial',
+    requirement: 'Automated processing of invoices and contracts',
+    challenge: 'Staff spent excessive time manually reviewing documents',
+    solution: 'Implemented AI-powered OCR and document classification',
+    keyFeatures: ['Smart OCR', 'Automated classification', 'Workflow integration'],
+    technologies: ['TensorFlow', 'FastAPI', 'Python'],
+    outcome: '70% faster document processing',
+    stats: [
+      { label: 'Documents/hour', value: '50+' },
+      { label: 'Accuracy', value: '98%' },
+    ],
+    icon: 'Bot',
+  },
+  {
+    id: 'custom-business',
+    title: 'Custom Business ERP',
+    client: 'Commercial Services & Financial Firm',
+    industry: 'Financial',
+    requirement: 'Integrated management of inventory, HR and finance',
+    challenge: 'Disconnected systems created data silos and reporting delays',
+    solution: 'Built a modular ERP integrating inventory, HR and finance functions',
+    keyFeatures: ['Modular architecture', 'Real-time reporting', 'Role-based access'],
+    technologies: ['Next.js', 'Python', 'PostgreSQL'],
+    outcome: '35% faster reporting cycles',
+    stats: [
+      { label: 'Departments', value: '5+' },
+      { label: 'Users', value: '120+' },
+    ],
+    icon: 'Briefcase',
+  },
+];
+
+export function PortfolioSection({
+  headingLevel = 'h2',
+  title,
+}: {
+  headingLevel?: 'h1' | 'h2';
+  title?: string;
+}) {
+  const [activeIndustry, setActiveIndustry] = useState('All');
+  const visibleProjects =
+    activeIndustry === 'All'
+      ? PROJECTS
+      : PROJECTS.filter((project) => project.industry === activeIndustry);
 
   return (
-    <section id="portfolio-section" className="py-24 bg-slate-100/60 dark:bg-slate-900/40 border-b border-slate-200 dark:border-slate-800/80 transition-colors">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        
-        {/* Section Header */}
-        <div className="max-w-3xl mx-auto text-center space-y-4 mb-16">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-50 dark:bg-blue-500/10 border border-blue-200 dark:border-blue-500/20 text-xs font-semibold text-blue-600 dark:text-blue-400">
-            <span>Portfolio & Case Studies</span>
+    <section id="portfolio-section" className="border-b border-border py-20 md:py-24">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <SectionHeader
+          eyebrow="Selected Work"
+          title={title ?? 'Portfolio & Case Studies'}
+          description="Every project starts with a problem. We work with businesses and organisations to understand their requirements and convert them into practical digital solutions."
+          headingLevel={headingLevel}
+          priority={headingLevel === 'h1'}
+          className="mb-10"
+        />
+
+        <Reveal
+          variant="fadeInUp"
+          delay={80}
+          className="mb-12 flex flex-wrap items-center justify-center gap-2"
+        >
+          <div
+            role="group"
+            aria-label="Filter portfolio by industry"
+            className="flex flex-wrap items-center justify-center gap-2"
+          >
+            {INDUSTRIES.map((industry) => {
+              const active = activeIndustry === industry;
+              return (
+                <button
+                  key={industry}
+                  type="button"
+                  onClick={() => setActiveIndustry(industry)}
+                  aria-pressed={active}
+                  className={`rounded-xl border px-4 py-2 text-xs font-medium transition-[background-color,border-color,color,transform] duration-200 active:scale-[0.97] ${
+                    active
+                      ? 'border-primary bg-primary text-primary-foreground'
+                      : 'border-border bg-surface text-muted hover:border-border-strong hover:text-foreground'
+                  }`}
+                >
+                  {industry}
+                </button>
+              );
+            })}
           </div>
-          <h2 className="text-3xl sm:text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight">
-            Projects & Solutions
-          </h2>
-          <p className="text-base sm:text-lg text-slate-600 dark:text-slate-300">
-            Every project starts with a problem. We work with businesses and organisations to understand their requirements and convert them into practical digital solutions.
-          </p>
-        </div>
+        </Reveal>
 
-        {/* Industry Filter Buttons */}
-        <div className="flex flex-wrap items-center justify-center gap-2 mb-12">
-          {industries.map(ind => (
-            <button
-              key={ind}
-              onClick={() => setActiveIndustry(ind)}
-              className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-medium transition-all ${
-                activeIndustry === ind
-                  ? 'bg-blue-600 text-white shadow-md shadow-blue-600/20'
-                  : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800 shadow-2xs'
-              }`}
-            >
-              {ind}
-            </button>
-          ))}
-        </div>
-
-        {/* Projects Grid */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-16">
-          {filteredProjects.map((project, idx) => (
-            <div
+        <Stagger className="grid grid-cols-1 gap-8 lg:grid-cols-2" step={90}>
+          {visibleProjects.map((project) => (
+            <Reveal
               key={project.id}
-              className="rounded-3xl bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800/90 hover:border-blue-300 dark:hover:border-slate-700 p-6 sm:p-8 flex flex-col justify-between shadow-xl shadow-slate-200/50 dark:shadow-xl transition-all duration-300 hover:shadow-2xl hover:shadow-blue-500/5 dark:hover:shadow-blue-950/30"
+              as="article"
+              className="card card-hover flex h-full flex-col justify-between p-6 sm:p-8"
             >
-              <div className="space-y-4">
-                <div className="flex items-center justify-between">
-                  <span className="px-3 py-1 rounded-full text-[11px] font-semibold bg-blue-50 dark:bg-blue-500/15 text-blue-600 dark:text-blue-400 border border-blue-200 dark:border-blue-500/30">
-                    {project.industry}
+              <div>
+                <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+                  <span className="rounded-full border border-border bg-surface-muted px-3 py-1 text-xs font-semibold text-foreground">
+                    {project.client}
                   </span>
-                  {project.stats && (
-                    <div className="flex items-center gap-1.5 text-xs text-emerald-700 dark:text-emerald-400 font-bold bg-emerald-50 dark:bg-emerald-950/40 px-3 py-1 rounded-full border border-emerald-200 dark:border-emerald-800/40">
-                      <TrendingUp className="w-3.5 h-3.5" />
-                      <span>{project.stats.label}: {project.stats.value}</span>
-                    </div>
-                  )}
+                  <span className="flex h-9 w-9 items-center justify-center rounded-lg border border-border bg-background">
+                    <AppIcon name={project.icon} className="h-4 w-4 text-foreground" />
+                  </span>
+                </div>
+
+                <h3 className="mb-1 text-xl font-bold text-foreground">{project.title}</h3>
+                <p className="text-sm text-muted">{project.industry}</p>
+
+                <dl className="mt-4 space-y-2 border-t border-border pt-4 text-sm">
+                  <div>
+                    <dt className="text-xs font-semibold uppercase tracking-wider text-muted">
+                      Challenge
+                    </dt>
+                    <dd className="text-muted">{project.challenge}</dd>
+                  </div>
+                  <div>
+                    <dt className="text-xs font-semibold uppercase tracking-wider text-muted">
+                      Requirement
+                    </dt>
+                    <dd className="text-muted">{project.requirement}</dd>
+                  </div>
+                  <div>
+                    <dt className="text-xs font-semibold uppercase tracking-wider text-muted">
+                      Solution
+                    </dt>
+                    <dd className="text-foreground">{project.solution}</dd>
+                  </div>
+                </dl>
+
+                {project.stats && (
+                  <div className="mt-5 grid grid-cols-2 gap-3">
+                    {project.stats.map((stat) => (
+                      <div
+                        key={stat.label}
+                        className="rounded-xl border border-border bg-surface-muted p-3"
+                      >
+                        <p className="font-display text-xl font-bold text-foreground">
+                          <CountUp value={stat.value} />
+                        </p>
+                        <p className="mt-0.5 text-[11px] font-medium uppercase tracking-wider text-muted">
+                          {stat.label}
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+                )}
+
+                <p className="mt-4 text-sm font-semibold text-foreground">{project.outcome}</p>
+              </div>
+
+              <div className="mt-5 space-y-3 border-t border-border pt-4">
+                <div>
+                  <span className="text-xs font-semibold uppercase tracking-wider text-muted">
+                    Key Features
+                  </span>
+                  <div className="mt-1.5 flex flex-wrap gap-1.5">
+                    {project.keyFeatures.map((feature) => (
+                      <span
+                        key={feature}
+                        className="inline-flex items-center gap-1 rounded-md border border-border bg-background px-2 py-1 text-xs text-foreground"
+                      >
+                        {feature}
+                      </span>
+                    ))}
+                  </div>
                 </div>
 
                 <div>
-                  <h3 className="text-xl font-bold text-slate-900 dark:text-white mb-1">
-                    {project.title}
-                  </h3>
-                  <p className="text-xs text-slate-500 dark:text-slate-400 font-medium">
-                    Client Context: {project.client}
-                  </p>
-                </div>
-
-                {/* Requirement & Challenge */}
-                <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 text-xs space-y-1.5">
-                  <p className="text-slate-700 dark:text-slate-300 font-medium">
-                    <span className="text-rose-600 dark:text-rose-400 font-bold">Challenge: </span>
-                    {project.challenge}
-                  </p>
-                  <p className="text-slate-700 dark:text-slate-300 font-medium">
-                    <span className="text-blue-600 dark:text-blue-400 font-bold">Requirement: </span>
-                    {project.requirement}
-                  </p>
-                </div>
-
-                {/* Solution Summary */}
-                <div className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed">
-                  <span className="text-emerald-600 dark:text-emerald-400 font-bold">Engineered Solution: </span>
-                  {project.solution}
-                </div>
-
-                {/* Key Features */}
-                <div className="space-y-1.5 pt-2">
-                  <p className="text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
-                    Key Features Delivered:
-                  </p>
-                  {project.keyFeatures.map((feat, i) => (
-                    <div key={i} className="flex items-start gap-2 text-xs text-slate-700 dark:text-slate-300">
-                      <CheckCircle2 className="w-3.5 h-3.5 text-blue-500 dark:text-blue-400 shrink-0 mt-0.5" />
-                      <span>{feat}</span>
-                    </div>
-                  ))}
-                </div>
-
-                {/* Technology Badges */}
-                <div className="pt-2">
-                  <p className="text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-2">
-                    Technology Stack:
-                  </p>
-                  <div className="flex flex-wrap gap-1.5">
-                    {project.technologies.map((tech, i) => (
+                  <span className="text-xs font-semibold uppercase tracking-wider text-muted">
+                    Technologies
+                  </span>
+                  <div className="mt-1.5 flex flex-wrap gap-1.5">
+                    {project.technologies.map((tech) => (
                       <span
-                        key={i}
-                        className="px-2.5 py-0.5 rounded-md bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-[11px] font-mono text-slate-700 dark:text-slate-300 shadow-2xs"
+                        key={tech}
+                        className="inline-flex items-center gap-1 rounded-md border border-border bg-background px-2 py-1 font-mono text-xs text-foreground"
                       >
                         {tech}
                       </span>
@@ -140,36 +258,10 @@ export const PortfolioSection: React.FC<PortfolioSectionProps> = ({ onStartProje
                   </div>
                 </div>
               </div>
-
-              {/* Outcome Highlight Box */}
-              <div className="mt-6 pt-4 border-t border-slate-100 dark:border-slate-800/80">
-                <div className="p-3 rounded-xl bg-emerald-50/80 dark:bg-emerald-950/20 border border-emerald-200 dark:border-emerald-800/30 text-xs text-emerald-800 dark:text-emerald-300">
-                  <span className="font-bold">Measurable Outcome: </span>
-                  {project.outcome}
-                </div>
-              </div>
-            </div>
+            </Reveal>
           ))}
-        </div>
-
-        {/* Bottom CTA Card */}
-        <div className="text-center p-8 rounded-2xl bg-linear-to-r from-blue-50 via-slate-50 to-indigo-50 dark:from-blue-950/40 dark:via-slate-950 dark:to-indigo-950/40 border border-slate-200 dark:border-slate-800 max-w-3xl mx-auto space-y-4 shadow-sm">
-          <h4 className="text-xl font-bold text-slate-900 dark:text-white">
-            Have a project similar to these?
-          </h4>
-          <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300">
-            Tell us about your organization&apos;s bottlenecks and our technical team will map out a customized prototype architecture.
-          </p>
-          <button
-            onClick={onStartProject}
-            className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-semibold text-xs sm:text-sm shadow-md transition-all hover:scale-105"
-          >
-            <span>Start Your Project</span>
-            <ArrowRight className="w-4 h-4" />
-          </button>
-        </div>
-
+        </Stagger>
       </div>
     </section>
   );
-};
+}

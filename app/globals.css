@@ -1,5 +1,757 @@
 @import "tailwindcss";
 
-/* Quicksand → Armata — add your target selectors */
-
 @custom-variant dark (&:is(.dark *));
+
+/* ──────────────────────────────────────────────────────────────────────────
+   Design tokens — SINGLE SOURCE OF TRUTH for every colour in the website.
+   Change these variables to re-theme the entire application.
+   Only pure white, pure black and black/white opacity overlays are used.
+   ────────────────────────────────────────────────────────────────────────── */
+:root {
+  color-scheme: light;
+
+  --background: #ffffff;
+  --foreground: #000000;
+
+  --surface: #ffffff;
+  --surface-foreground: #000000;
+  --surface-muted: rgba(0, 0, 0, 0.035);
+  --surface-hover: rgba(0, 0, 0, 0.06);
+
+  --border: rgba(0, 0, 0, 0.15);
+  --border-strong: rgba(0, 0, 0, 0.32);
+  --muted: rgba(0, 0, 0, 0.64);
+
+  --primary: #000000;
+  --primary-foreground: #ffffff;
+  --secondary: #ffffff;
+  --secondary-foreground: #000000;
+
+  --overlay: rgba(0, 0, 0, 0.55);
+  --shadow: rgba(0, 0, 0, 0.08);
+  --shadow-lift: rgba(0, 0, 0, 0.14);
+  --focus-ring: #000000;
+
+  /* ── Motion tokens ─────────────────────────────────────────────────────── */
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out-soft: cubic-bezier(0.65, 0, 0.35, 1);
+  --duration-hover: 180ms;
+  --duration-fast: 220ms;
+  --duration-reveal: 600ms;
+  --duration-enter: 650ms;
+  --duration-slow: 750ms;
+  --reveal-distance: 22px;
+  --stagger-step: 70ms;
+}
+
+.dark {
+  color-scheme: dark;
+
+  --background: #000000;
+  --foreground: #ffffff;
+
+  --surface: #000000;
+  --surface-foreground: #ffffff;
+  --surface-muted: rgba(255, 255, 255, 0.06);
+  --surface-hover: rgba(255, 255, 255, 0.11);
+
+  --border: rgba(255, 255, 255, 0.2);
+  --border-strong: rgba(255, 255, 255, 0.42);
+  --muted: rgba(255, 255, 255, 0.68);
+
+  --primary: #ffffff;
+  --primary-foreground: #000000;
+  --secondary: #000000;
+  --secondary-foreground: #ffffff;
+
+  --overlay: rgba(0, 0, 0, 0.72);
+  --shadow: rgba(255, 255, 255, 0.05);
+  --shadow-lift: rgba(255, 255, 255, 0.1);
+  --focus-ring: #ffffff;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-surface: var(--surface);
+  --color-surface-foreground: var(--surface-foreground);
+  --color-surface-muted: var(--surface-muted);
+  --color-surface-hover: var(--surface-hover);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-muted: var(--muted);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-overlay: var(--overlay);
+  --color-ring: var(--focus-ring);
+
+  --font-sans: var(--font-plus-jakarta), ui-sans-serif, system-ui, -apple-system,
+    "Segoe UI", sans-serif;
+  --font-display: var(--font-space-grotesk), ui-sans-serif, system-ui, sans-serif;
+
+  --shadow-soft: 0 1px 2px var(--shadow);
+  --shadow-lift: 0 18px 45px -24px var(--shadow-lift);
+  --radius-card: 1.25rem;
+
+  /* Tailwind `animate-*` utility tokens (mirror the CSS motion language). */
+  --animate-fade-in: fadeIn 0.5s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  --animate-fade-in-up: fadeInUp 0.55s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  --animate-fade-in-left: fadeInLeft 0.55s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  --animate-fade-in-right: fadeInRight 0.55s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  --animate-scale-in: scaleIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  --animate-tab-in: tabIn 0.36s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 20px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes fadeInLeft {
+  from {
+    opacity: 0;
+    transform: translate3d(-18px, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes fadeInRight {
+  from {
+    opacity: 0;
+    transform: translate3d(18px, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes scaleIn {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes tabIn {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes feedbackIn {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0) scale(0.99);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes overlayIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes modalPanelIn {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes mobileMenuPanelIn {
+  from {
+    opacity: 0;
+    transform: translate3d(0, -10px, 0) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@layer base {
+  * {
+    border-color: var(--border);
+  }
+
+  html {
+    background: var(--background);
+    color-scheme: light;
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  html.dark {
+    color-scheme: dark;
+  }
+
+  body {
+    background: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-plus-jakarta), ui-sans-serif, system-ui, -apple-system,
+      "Segoe UI", sans-serif;
+    text-rendering: optimizeLegibility;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6,
+  .font-display {
+    font-family: var(--font-space-grotesk), ui-sans-serif, system-ui, sans-serif;
+    letter-spacing: -0.02em;
+  }
+
+  button,
+  input,
+  select,
+  textarea {
+    font: inherit;
+  }
+
+  ::selection {
+    background: var(--foreground);
+    color: var(--background);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 3px;
+  }
+}
+
+@layer components {
+  .card {
+    background: var(--surface);
+    color: var(--surface-foreground);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-soft);
+  }
+
+  .card-hover {
+    transition:
+      transform var(--duration-fast) var(--ease-out-soft),
+      border-color var(--duration-fast) ease,
+      box-shadow var(--duration-fast) ease;
+  }
+
+  .btn-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border-radius: 0.75rem;
+    background: var(--primary);
+    color: var(--primary-foreground);
+    border: 1px solid var(--primary);
+    padding: 0.75rem 1.25rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    line-height: 1.25rem;
+    transition:
+      transform var(--duration-hover) var(--ease-out-soft),
+      opacity var(--duration-hover) ease,
+      background-color var(--duration-hover) ease,
+      border-color var(--duration-hover) ease,
+      color var(--duration-hover) ease;
+    cursor: pointer;
+  }
+
+  .btn-primary:active:not(:disabled) {
+    transform: translate3d(0, 1px, 0) scale(0.99);
+  }
+
+  .btn-primary:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  .btn-secondary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border-radius: 0.75rem;
+    background: var(--secondary);
+    color: var(--secondary-foreground);
+    border: 1px solid var(--border-strong);
+    padding: 0.75rem 1.25rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    line-height: 1.25rem;
+    transition:
+      transform var(--duration-hover) var(--ease-out-soft),
+      background-color var(--duration-hover) ease,
+      border-color var(--duration-hover) ease,
+      color var(--duration-hover) ease;
+    cursor: pointer;
+  }
+
+  .btn-secondary:active:not(:disabled) {
+    transform: translate3d(0, 1px, 0) scale(0.99);
+  }
+
+  .btn-ghost {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border-radius: 0.75rem;
+    color: var(--foreground);
+    padding: 0.5rem 0.75rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+    transition:
+      transform var(--duration-hover) var(--ease-out-soft),
+      background-color var(--duration-hover) ease,
+      color var(--duration-hover) ease;
+    cursor: pointer;
+  }
+
+  .btn-ghost:active:not(:disabled) {
+    transform: scale(0.98);
+  }
+
+  .input-field {
+    width: 100%;
+    border-radius: 0.75rem;
+    border: 1px solid var(--border);
+    background: var(--background);
+    color: var(--foreground);
+    padding: 0.7rem 0.9rem;
+    font-size: 0.875rem;
+    line-height: 1.35rem;
+    transition:
+      border-color var(--duration-hover) ease,
+      box-shadow var(--duration-hover) ease,
+      background-color var(--duration-hover) ease;
+  }
+
+  .input-field::placeholder {
+    color: var(--muted);
+  }
+
+  .input-field:focus {
+    outline: none;
+    border-color: var(--foreground);
+    box-shadow: 0 0 0 3px var(--surface-hover);
+  }
+
+  .input-field[aria-invalid="true"] {
+    border-color: var(--foreground);
+    border-width: 2px;
+  }
+
+  .label-field {
+    display: block;
+    margin-bottom: 0.375rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--foreground);
+  }
+
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    border-radius: 9999px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    padding: 0.3rem 0.75rem;
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .skip-link {
+    position: fixed;
+    left: 1rem;
+    top: 1rem;
+    z-index: 100;
+    transform: translate3d(0, -200%, 0);
+    border-radius: 0.75rem;
+    background: var(--primary);
+    color: var(--primary-foreground);
+    padding: 0.75rem 1rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    transition: transform var(--duration-hover) var(--ease-out-soft);
+  }
+
+  .skip-link:focus {
+    transform: translate3d(0, 0, 0);
+  }
+
+  /* ── Route transition (app/template.tsx) ──────────────────────────────── */
+  .page-enter {
+    animation: fadeIn 340ms var(--ease-out-soft) backwards;
+  }
+
+  /* ── Page-load entrance utilities ─────────────────────────────────────── */
+  .enter,
+  .enter-fade,
+  .enter-scale,
+  .enter-left,
+  .enter-right {
+    animation-duration: var(--enter-duration, var(--duration-enter));
+    animation-timing-function: var(--ease-out-soft);
+    animation-fill-mode: backwards;
+    animation-delay: var(--enter-delay, 0ms);
+  }
+
+  .enter {
+    animation-name: fadeInUp;
+  }
+
+  .enter-fade {
+    animation-name: fadeIn;
+  }
+
+  .enter-scale {
+    animation-name: scaleIn;
+  }
+
+  .enter-left {
+    animation-name: fadeInLeft;
+  }
+
+  .enter-right {
+    animation-name: fadeInRight;
+  }
+
+  /* ── Scroll-reveal system ─────────────────────────────────────────────── */
+  html.motion-ready .reveal {
+    opacity: 0;
+    transform: translate3d(0, var(--reveal-distance), 0);
+    transition-property: opacity, transform;
+    transition-duration: var(--duration-reveal);
+    transition-timing-function: var(--ease-out-soft);
+    transition-delay: calc(
+      var(--reveal-delay, 0ms) + var(--stagger-index, 0) * var(--stagger-step, 70ms)
+    );
+    will-change: opacity, transform;
+  }
+
+  html.motion-ready .reveal-fade {
+    transform: none;
+  }
+
+  html.motion-ready .reveal-left {
+    transform: translate3d(calc(-1 * var(--reveal-distance)), 0, 0);
+  }
+
+  html.motion-ready .reveal-right {
+    transform: translate3d(var(--reveal-distance), 0, 0);
+  }
+
+  html.motion-ready .reveal-scale {
+    transform: translate3d(0, 10px, 0) scale(0.96);
+  }
+
+  html.motion-ready .reveal.is-visible {
+    opacity: 1;
+    transform: none;
+    will-change: auto;
+  }
+
+  .stagger > .reveal:nth-child(1) {
+    --stagger-index: 0;
+  }
+  .stagger > .reveal:nth-child(2) {
+    --stagger-index: 1;
+  }
+  .stagger > .reveal:nth-child(3) {
+    --stagger-index: 2;
+  }
+  .stagger > .reveal:nth-child(4) {
+    --stagger-index: 3;
+  }
+  .stagger > .reveal:nth-child(5) {
+    --stagger-index: 4;
+  }
+  .stagger > .reveal:nth-child(6) {
+    --stagger-index: 5;
+  }
+  .stagger > .reveal:nth-child(7) {
+    --stagger-index: 6;
+  }
+  .stagger > .reveal:nth-child(8) {
+    --stagger-index: 7;
+  }
+  .stagger > .reveal:nth-child(n + 9) {
+    --stagger-index: 8;
+  }
+
+  /* On small screens horizontal reveals become vertical slide-ups so they can
+     never introduce a horizontal scrollbar. */
+  @media (max-width: 767px) {
+    html.motion-ready .reveal-left,
+    html.motion-ready .reveal-right {
+      transform: translate3d(0, var(--reveal-distance), 0);
+    }
+  }
+
+  /* ── Interactive content transitions ──────────────────────────────────── */
+  .tab-panel-enter {
+    animation: tabIn 360ms var(--ease-out-soft) backwards;
+  }
+
+  .feedback-enter {
+    animation: feedbackIn 420ms var(--ease-out-soft) backwards;
+  }
+
+  .field-error-enter {
+    animation: fadeIn 220ms var(--ease-out-soft) backwards;
+  }
+
+  .accordion-panel {
+    display: grid;
+    grid-template-rows: 0fr;
+    opacity: 0;
+    transition:
+      grid-template-rows 320ms var(--ease-out-soft),
+      opacity 240ms var(--ease-out-soft);
+  }
+
+  .accordion-panel.is-open {
+    grid-template-rows: 1fr;
+    opacity: 1;
+  }
+
+  .accordion-panel-inner {
+    overflow: hidden;
+  }
+
+  .accordion-content {
+    opacity: 0;
+    transform: translate3d(0, -6px, 0);
+    transition:
+      opacity 260ms var(--ease-out-soft),
+      transform 300ms var(--ease-out-soft);
+  }
+
+  .accordion-panel.is-open .accordion-content {
+    opacity: 1;
+    transform: none;
+  }
+
+  /* ── Modal dialog (stays mounted so exit transitions can play) ────────── */
+  .modal-overlay {
+    transition:
+      opacity 180ms ease,
+      visibility 0s linear 0s;
+  }
+
+  .modal-overlay[data-state="open"] {
+    animation: overlayIn 220ms var(--ease-out-soft) backwards;
+  }
+
+  .modal-overlay[data-state="closed"] {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition:
+      opacity 180ms ease,
+      visibility 0s linear 180ms;
+  }
+
+  .modal-panel {
+    transition:
+      opacity 180ms ease,
+      transform 180ms var(--ease-out-soft);
+  }
+
+  .modal-overlay[data-state="open"] .modal-panel {
+    animation: modalPanelIn 300ms var(--ease-out-soft) backwards;
+  }
+
+  .modal-overlay[data-state="closed"] .modal-panel {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0) scale(0.97);
+  }
+
+  /* ── Mobile navigation drawer ─────────────────────────────────────────── */
+  .mobile-menu-overlay {
+    animation: overlayIn 240ms var(--ease-out-soft) backwards;
+    transition: opacity 200ms ease;
+  }
+
+  .mobile-menu-overlay[data-state="closed"] {
+    animation: none;
+    opacity: 0;
+  }
+
+  .mobile-menu-panel {
+    animation: mobileMenuPanelIn 300ms var(--ease-out-soft) backwards;
+    transition:
+      opacity 200ms ease,
+      transform 200ms var(--ease-out-soft);
+  }
+
+  .mobile-menu-overlay[data-state="closed"] .mobile-menu-panel {
+    animation: none;
+    opacity: 0;
+    transform: translate3d(0, -10px, 0) scale(0.985);
+  }
+
+  /* ── Floating chat panel ──────────────────────────────────────────────── */
+  .chat-panel {
+    transform-origin: bottom right;
+    animation: modalPanelIn 260ms var(--ease-out-soft) backwards;
+    transition:
+      opacity 180ms ease,
+      transform 180ms var(--ease-out-soft);
+  }
+
+  .chat-panel[data-state="closed"] {
+    animation: none;
+    opacity: 0;
+    transform: translate3d(0, 8px, 0) scale(0.96);
+  }
+
+  /* ── Animated underline for text links ────────────────────────────────── */
+  .link-underline {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    transition: color var(--duration-hover) ease;
+  }
+
+  .link-underline::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -2px;
+    height: 1px;
+    background: currentColor;
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform var(--duration-hover) var(--ease-out-soft);
+  }
+
+  .link-underline:hover::after,
+  .link-underline:focus-visible::after {
+    transform: scaleX(1);
+  }
+
+  /* ── Image reveal / zoom helpers ──────────────────────────────────────── */
+  .image-zoom {
+    transition: transform 550ms var(--ease-out-soft);
+  }
+
+  /* Hover-only effects are gated to real hover pointers so touch devices do
+     not get sticky hover states. */
+  @media (hover: hover) and (pointer: fine) {
+    .card-hover:hover {
+      border-color: var(--border-strong);
+      box-shadow: var(--shadow-lift);
+      transform: translate3d(0, -3px, 0);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      opacity: 0.86;
+      transform: translate3d(0, -1px, 0);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: var(--surface-muted);
+      border-color: var(--foreground);
+      transform: translate3d(0, -1px, 0);
+    }
+
+    .btn-ghost:hover:not(:disabled) {
+      background: var(--surface-hover);
+    }
+
+    .group:hover .image-zoom {
+      transform: scale(1.045);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .image-zoom {
+      transition: none;
+    }
+
+    .group:hover .image-zoom {
+      transform: none;
+    }
+  }
+}
+
+/* ── Reduced motion: show content immediately, remove non-essential motion ── */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .reveal,
+  html.motion-ready .reveal {
+    opacity: 1 !important;
+    transform: none !important;
+    will-change: auto !important;
+  }
+
+  .accordion-panel {
+    transition: none;
+  }
+}

@@ -1,19 +1,15 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
-import { usePathname, useRouter } from 'next/navigation';
-import { motion, AnimatePresence } from 'motion/react';
-import { Menu, X, Phone, Sparkles } from 'lucide-react';
-import { COMPANY_INFO } from '@/data/siteData';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import { ArrowRight, Menu, X } from 'lucide-react';
 import { ThemeToggle } from '@/components/ui/ThemeToggle';
 
-interface NavbarProps {
-  onOpenQuoteModal: () => void;
-}
-
-const navLinks = [
+const NAV_LINKS = [
   { label: 'Home', href: '/' },
-  { label: 'About Us', href: '/about' },
+  { label: 'About', href: '/about' },
+  { label: 'Services', href: '/services' },
   { label: 'Products', href: '/products' },
   { label: 'Industries', href: '/industries' },
   { label: 'Portfolio', href: '/portfolio' },
@@ -21,181 +17,256 @@ const navLinks = [
   { label: 'Contact', href: '/contact' },
 ];
 
-export const Navbar: React.FC<NavbarProps> = ({ onOpenQuoteModal }) => {
+const FOCUSABLE_SELECTOR =
+  'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
+export function Navbar() {
   const pathname = usePathname();
-  const router = useRouter();
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [mobileMenuMounted, setMobileMenuMounted] = useState(false);
 
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const closeButtonRef = useRef<HTMLButtonElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    let frame = 0;
+
     const handleScroll = () => {
-      setIsScrolled(window.scrollY > 20);
+      if (frame) return;
+      frame = window.requestAnimationFrame(() => {
+        frame = 0;
+        setIsScrolled(window.scrollY > 16);
+      });
     };
-    window.addEventListener('scroll', handleScroll);
-    return () => window.removeEventListener('scroll', handleScroll);
+
+    handleScroll();
+    window.addEventListener('scroll', handleScroll, { passive: true });
+
+    return () => {
+      window.removeEventListener('scroll', handleScroll);
+      if (frame) window.cancelAnimationFrame(frame);
+    };
   }, []);
 
-  const navigate = (href: string, sectionId?: string) => {
-    router.push(href);
-    if (sectionId) {
-      setTimeout(() => {
-        const el = document.getElementById(sectionId);
-        if (el) el.scrollIntoView({ behavior: 'smooth' });
-      }, 150);
-    } else {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-  };
+  const openMenu = useCallback(() => {
+    setMobileMenuMounted(true);
+    setMobileMenuOpen(true);
+  }, []);
+
+  const closeMenu = useCallback(() => {
+    setMobileMenuOpen(false);
+  }, []);
+
+  // Unmount the drawer only after its exit transition has finished.
+  useEffect(() => {
+    if (!mobileMenuMounted || mobileMenuOpen) return;
+    const timeout = window.setTimeout(() => setMobileMenuMounted(false), 220);
+    return () => window.clearTimeout(timeout);
+  }, [mobileMenuMounted, mobileMenuOpen]);
+
+  // Scroll lock, Escape handling, focus trap and focus restoration.
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+
+    const trigger = triggerRef.current;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const focusFrame = window.requestAnimationFrame(() => closeButtonRef.current?.focus());
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        setMobileMenuOpen(false);
+        return;
+      }
+
+      if (event.key !== 'Tab' || !panelRef.current) return;
+
+      const focusable = Array.from(
+        panelRef.current.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR),
+      );
+
+      if (focusable.length === 0) return;
+
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
+
+    document.addEventListener('keydown', handleKeyDown);
+
+    return () => {
+      window.cancelAnimationFrame(focusFrame);
+      document.removeEventListener('keydown', handleKeyDown);
+      document.body.style.overflow = previousOverflow;
+      trigger?.focus();
+    };
+  }, [mobileMenuOpen]);
+
+  const isActive = (href: string) =>
+    href === '/' ? pathname === '/' : pathname === href || pathname.startsWith(`${href}/`);
 
   return (
-    <header
-      id="main-navigation-bar"
-      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${isScrolled
-          ? 'bg-white/85 dark:bg-slate-950/90 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800/80 shadow-sm dark:shadow-lg dark:shadow-black/20 py-3'
-          : 'bg-white/60 dark:bg-slate-950/60 backdrop-blur-sm border-b border-slate-200/40 dark:border-slate-800/40 py-4'
+    <>
+      <header
+        id="main-navigation-bar"
+        className={`enter-fade fixed inset-x-0 top-0 z-50 border-b backdrop-blur-md transition-[background-color,border-color,box-shadow] duration-300 ${
+          isScrolled
+            ? 'border-border bg-background/85 shadow-soft'
+            : 'border-transparent bg-background/70'
         }`}
-    >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between">
-          {/* Brand Logo */}
-          <button
-            id="brand-logo-btn"
-            onClick={() => navigate('/')}
-            className="flex items-center gap-3 text-left group focus:outline-none"
+      >
+        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:h-20 lg:px-8">
+          <Link
+            href="/"
+            className="group flex shrink-0 items-center gap-2.5 rounded-lg"
+            aria-label="Thinkable Innovations home"
           >
-            <div>
-              <span className="block font-bold text-slate-900 dark:text-white text-lg tracking-tight group-hover:text-blue-500 transition-colors">
-                Thinkable <span className="text-blue-500 font-semibold">Innovations</span>
-              </span>
-            </div>
-          </button>
+            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary font-display text-sm font-bold text-primary-foreground transition-transform duration-200 group-hover:scale-[1.04]">
+              T
+            </span>
+            <span className="font-display text-base font-bold tracking-tight text-foreground sm:text-lg">
+              Thinkable <span className="font-semibold text-muted">Innovations</span>
+            </span>
+          </Link>
 
-          {/* Desktop Nav Items */}
-          <nav className="hidden lg:flex items-center space-x-1" aria-label="Main Navigation">
-            {navLinks.map((link) => {
-              const isActive = pathname === link.href;
+          <nav className="hidden items-center gap-1 lg:flex" aria-label="Main navigation">
+            {NAV_LINKS.map((link) => {
+              const active = isActive(link.href);
               return (
-                <button
-                  key={link.label}
-                  id={`nav-link-${link.href.replace('/', '') || 'home'}`}
-                  onClick={() => navigate(link.href)}
-                  className={`px-3 py-2 rounded-lg text-sm font-medium transition-colors ${isActive
-                      ? 'text-blue-600 dark:text-blue-400 bg-blue-500/10'
-                      : 'text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/60'
-                    }`}
+                <Link
+                  key={link.href}
+                  href={link.href}
+                  aria-current={active ? 'page' : undefined}
+                  className={`rounded-lg px-3 py-2 text-sm font-medium transition-colors duration-200 ${
+                    active
+                      ? 'bg-surface-muted text-foreground'
+                      : 'text-muted hover:bg-surface-muted hover:text-foreground'
+                  }`}
                 >
                   {link.label}
-                </button>
+                </Link>
               );
             })}
           </nav>
 
-          {/* Right Header Actions */}
-          <div className="hidden md:flex items-center space-x-2.5">
+          <div className="hidden items-center gap-2 lg:flex">
             <ThemeToggle />
-
-            <button
+            <Link
+              href="/quote?service=Custom%20Software"
               id="header-quote-cta-btn"
-              onClick={onOpenQuoteModal}
-              className="relative group overflow-hidden rounded-lg p-px focus:outline-none"
+              className="btn-primary group px-4 py-2 text-sm"
             >
-              <span className="absolute inset-0 bg-linear-to-r from-blue-600 via-indigo-600 to-cyan-500 rounded-lg group-hover:opacity-90 transition-opacity"></span>
-              <span className="relative flex items-center gap-1.5 px-4 py-2 rounded-[7px] bg-blue-600 group-hover:bg-blue-600/90 text-white font-semibold text-xs transition-all shadow-md shadow-blue-500/30">
-                <Sparkles className="w-3.5 h-3.5 text-cyan-200" />
-                <span>Get a Quote</span>
-              </span>
-            </button>
+              <span>Get a Quote</span>
+              <ArrowRight
+                className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5"
+                aria-hidden="true"
+              />
+            </Link>
           </div>
 
-          {/* Mobile Menu Toggle Button */}
-          <div className="flex md:hidden items-center gap-2">
-            <ThemeToggle className="p-1.5" />
-
+          <div className="flex items-center gap-2 lg:hidden">
+            <ThemeToggle />
             <button
-              id="mobile-quote-trigger"
-              onClick={onOpenQuoteModal}
-              className="px-2.5 py-1.5 rounded-lg bg-blue-600 text-white text-xs font-semibold"
-            >
-              Quote
-            </button>
-            <button
+              ref={triggerRef}
+              type="button"
               id="mobile-menu-toggle-btn"
-              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="p-2 rounded-lg text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 focus:outline-none"
-              aria-label="Toggle Navigation Menu"
+              className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-border bg-surface text-foreground transition-[background-color,transform] duration-200 hover:bg-surface-muted active:scale-95"
+              onClick={openMenu}
+              aria-label="Open main navigation"
+              aria-expanded={mobileMenuOpen}
+              aria-controls="mobile-navigation"
             >
-              {mobileMenuOpen ? <X className="w-6 h-6 text-slate-900 dark:text-white" /> : <Menu className="w-6 h-6" />}
+              <Menu className="h-4 w-4" aria-hidden="true" />
             </button>
           </div>
         </div>
-      </div>
+      </header>
 
-      {/* Mobile Drawer Menu */}
-      <AnimatePresence>
-        {mobileMenuOpen && (
-          <motion.div
-            id="mobile-nav-drawer"
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: 'auto' }}
-            exit={{ opacity: 0, height: 0 }}
-            className="md:hidden bg-white dark:bg-slate-950 border-b border-slate-200 dark:border-slate-800 px-4 pt-3 pb-6 space-y-3"
+      {mobileMenuMounted && (
+        <div
+          className="mobile-menu-overlay fixed inset-0 z-[60] bg-background/95 backdrop-blur-md lg:hidden"
+          data-state={mobileMenuOpen ? 'open' : 'closed'}
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget) closeMenu();
+          }}
+        >
+          <div
+            ref={panelRef}
+            id="mobile-navigation"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Site navigation"
+            className="mobile-menu-panel mx-auto flex h-full max-w-5xl flex-col px-4 py-4 sm:px-6"
           >
-            <div className="grid grid-cols-2 gap-2 pb-3 border-b border-slate-200 dark:border-slate-800">
-              <a
-                href={`tel:${COMPANY_INFO.phoneClean}`}
-                className="flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-800 dark:text-slate-200"
-              >
-                <Phone className="w-3.5 h-3.5 text-blue-500" />
-                <span>Call Now</span>
-              </a>
-              <a
-                href={`https://wa.me/${COMPANY_INFO.phoneClean.replace('+', '')}?text=${encodeURIComponent('Hello Thinkable Innovations, I would like to discuss a requirement.')}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg bg-emerald-600/15 border border-emerald-500/40 text-xs font-medium text-emerald-700 dark:text-emerald-300"
-              >
-                <span>WhatsApp</span>
-              </a>
-            </div>
-
-            <div className="flex items-center justify-between py-2 px-3 rounded-xl bg-slate-100 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800">
-              <span className="text-xs font-semibold text-slate-700 dark:text-slate-300">Theme Mode</span>
-              <ThemeToggle showLabel={true} />
-            </div>
-
-            <div className="space-y-1">
-              {navLinks.map((link) => (
-                <button
-                  key={link.label}
-                  onClick={() => {
-                    navigate(link.href);
-                    setMobileMenuOpen(false);
-                  }}
-                  className={`w-full text-left px-3 py-2.5 rounded-lg text-sm font-medium transition-colors ${pathname === link.href
-                      ? 'bg-blue-600/10 text-blue-600 dark:text-blue-400 font-semibold'
-                      : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-900'
-                    }`}
-                >
-                  {link.label}
-                </button>
-              ))}
-            </div>
-
-            <div className="pt-2">
+            <div className="flex items-center justify-between">
+              <span className="font-display text-sm font-bold uppercase tracking-wider text-muted">
+                Navigation
+              </span>
               <button
-                onClick={() => {
-                  onOpenQuoteModal();
-                  setMobileMenuOpen(false);
-                }}
-                className="w-full py-2.5 rounded-lg bg-linear-to-r from-blue-600 to-indigo-600 text-white font-semibold text-sm shadow-md text-center"
+                ref={closeButtonRef}
+                type="button"
+                onClick={closeMenu}
+                className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-border bg-surface text-foreground transition-[background-color,transform] duration-200 hover:bg-surface-muted active:scale-95"
+                aria-label="Close navigation"
               >
-                Request a Custom Quote
+                <X className="h-4 w-4" aria-hidden="true" />
               </button>
             </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </header>
+
+            <nav
+              className="my-auto flex flex-col gap-1 overflow-y-auto py-6"
+              aria-label="Mobile navigation"
+            >
+              {NAV_LINKS.map((link, index) => {
+                const active = isActive(link.href);
+                return (
+                  <Link
+                    key={link.href}
+                    href={link.href}
+                    onClick={closeMenu}
+                    aria-current={active ? 'page' : undefined}
+                    className={`enter rounded-xl px-4 py-3 text-lg font-medium transition-colors duration-200 ${
+                      active
+                        ? 'bg-surface-muted text-foreground'
+                        : 'text-muted hover:bg-surface-muted hover:text-foreground'
+                    }`}
+                    style={{ '--enter-delay': `${60 + index * 35}ms` } as React.CSSProperties}
+                  >
+                    {link.label}
+                  </Link>
+                );
+              })}
+            </nav>
+
+            <div className="space-y-3 border-t border-border pt-4">
+              <Link
+                href="/quote?service=Custom%20Software"
+                onClick={closeMenu}
+                className="btn-primary group w-full px-4 py-3 text-sm"
+              >
+                <span>Get a Quote</span>
+                <ArrowRight
+                  className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5"
+                  aria-hidden="true"
+                />
+              </Link>
+              <p className="text-center text-xs text-muted">
+                Bangalore · SNS Arcade, HAL Road
+              </p>
+            </div>
+          </div>
+        </div>
+      )}
+    </>
   );
-};
+}
